@@ -61,6 +61,7 @@ In the table below, **lower rank_score wins**. The table describes the stored le
 | **Chessle** | `attempts + 0.000001 × seconds` | Attempts dominate, elapsed time is a small tiebreak. The level (e.g. Medium) is preserved in the game name. |
 | **Maptap** | `-final score` | The published **final score** is the only authoritative result; higher is better. The preceding emoji-annotated values are not summed. A completed share with a final score of 0 is still a finished result, not a DNF, and participates in difficulty when it has enough history. |
 | **Farflung** | `−(distance km + best valid rarity index / 10000)` | Distance is the primary score and higher kilometers are better. The best valid rarity is a tiny same-distance tiebreak; rarity order is `Common`, `Uncommon`, `Rare`, `Elusive`, `Farflung`. `Miss` is a valid zero-distance pin and is never treated as the best tip. A completed `0/500` is a finished result, not a DNF. |
+| **Krillion** | `-total score` | The published final score is authoritative and higher is better. The seven-symbol row is presentation-only. Common score bands are `0–150` Plankton, `151–250` Schooler, `251–350` Rare, `351–449` Deep Cut, and `450+` One in a Krillion. A completed `0` is still a finished result, not a DNF. |
 
 A compact summary of the typical guess-style games is: **fewer guesses / attempts wins**; the exact failure fallback varies by game (99, 999, or 10000).
 

@@ -16,7 +16,6 @@ from datetime import date, datetime, timedelta
 
 import csv
 
-from config import today_str
 from games import (ACTIVE_GAME_META, FIXED_ATTEMPT_GAMES, GUESS_CHART_GAMES,
                    SCORE_CHART_GAMES, fixed_attempt_family, get_game_icon,
                    guess_chart_family, is_game_enabled, score_chart_family)
@@ -95,7 +94,7 @@ def _play_streaks(date_strings, today=None):
     latest_run = 1 if dates else 0
     for prev, curr in zip(dates, dates[1:]):
         latest_run = latest_run + 1 if (curr - prev).days == 1 else 1
-    current = latest_run if dates and dates[-1].strftime("%Y-%m-%d") == (today or today_str()) else 0
+    current = latest_run if dates and dates[-1].strftime("%Y-%m-%d") == (today or config.today_str()) else 0
     return current, best_run
 
 
@@ -193,7 +192,7 @@ async def _send_game_chart(interaction: discord.Interaction, target: discord.abc
                            period: int = stats_charts.CHART_PERIOD_DAYS,
                            *, public: bool = False):
     """Resolve, render and send one user's game history chart."""
-    end = date.fromisoformat(today_str())
+    end = date.fromisoformat(config.today_str())
     selected_meta = None
     if score_chart_family(selected_game) is not None:
         selected_meta = stats_charts.score_chart_meta(selected_game)
@@ -320,7 +319,7 @@ async def _send_game_chart(interaction: discord.Interaction, target: discord.abc
                 estimated=bool(meta.get("estimated")),
             )
 
-    trend = difficulty.calculate_game_trend(target.id, game, today_str())
+    trend = difficulty.calculate_game_trend(target.id, game, config.today_str())
     embed = discord.Embed(
         title=f"{get_game_icon(game)} {game} · {target.display_name}",
         color=0x64748B,
@@ -377,7 +376,7 @@ async def stats(interaction: discord.Interaction,
 async def board(interaction: discord.Interaction):
     # Acknowledge immediately: reposting can take longer than Discord's 3s initial timeout.
     await interaction.response.defer(ephemeral=True)
-    board_date = today_str()
+    board_date = config.today_str()
     with sqlite3.connect(config.DB_PATH) as conn:
         c = conn.cursor()
         c.execute("SELECT message_id FROM daily_boards WHERE board_date = ?", (board_date,))
@@ -425,7 +424,7 @@ async def remove_entry(interaction: discord.Interaction,
                        user: discord.Member | None = None,
                        date: str | None = None):
     if date is None:
-        board_date = today_str()
+        board_date = config.today_str()
     else:
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
             await interaction.response.send_message("Date must be YYYY-MM-DD.", ephemeral=True)
@@ -474,7 +473,7 @@ async def forfeit(interaction: discord.Interaction, game: str):
             f"Unknown game: **{game}**. Pick one from the board.", ephemeral=True)
         return
 
-    board_date = today_str()
+    board_date = config.today_str()
     entry = db.forfeit_entry(board_date, interaction.user.id,
                              interaction.user.display_name, key)
     if entry is None:
@@ -498,7 +497,7 @@ async def forfeit(interaction: discord.Interaction, game: str):
 
 async def undo(interaction: discord.Interaction):
     """Remove the scores from the caller's most recent ingest of the day."""
-    result = db.undo_latest_ingest(today_str(), interaction.user.id)
+    result = db.undo_latest_ingest(config.today_str(), interaction.user.id)
     if result is None:
         await interaction.response.send_message(
             "Nothing to undo — only today's posts can be undone.", ephemeral=True
@@ -506,7 +505,7 @@ async def undo(interaction: discord.Interaction):
         return
     summary, deleted = result
     await interaction.response.defer(ephemeral=True)
-    await handlers.update_or_post_daily_board(interaction.channel, today_str())
+    await handlers.update_or_post_daily_board(interaction.channel, config.today_str())
     await interaction.followup.send(
         f"Undid your latest ingest · removed {deleted} entr{'y' if deleted == 1 else 'ies'}: {summary}",
         ephemeral=True
@@ -585,7 +584,7 @@ async def layout_switch(interaction: discord.Interaction):
         conn.commit()
 
     await interaction.response.defer(ephemeral=True)
-    board_date = today_str()
+    board_date = config.today_str()
     await handlers.update_or_post_daily_board(interaction.channel, board_date)
 
     if new_layout == "rows":

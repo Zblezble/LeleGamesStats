@@ -566,6 +566,24 @@ def parse_all_games(text: str) -> list[dict]:
             "extra_url": None
         })
 
+    # 23. KRILLION (Krillion #137 🦐300 or Krillion #137 🦐\n300). The final
+    # score is the only authoritative result; the emoji row is presentation-only.
+    # Rare answers sink the score deeper, so higher scores win and rank_score
+    # is negated. A completed 0 is still a finished result, not a DNF.
+    for m in re.finditer(
+        r"Krillion\s+#(\d+)\s*🦐\s*(\d{1,3})\b",
+        text, re.IGNORECASE
+    ):
+        pid, pts = m.group(1), int(m.group(2))
+        results.append({
+            "game": "Krillion",
+            "puzzle_id": f"#{pid}",
+            "solved": 1,  # A published final score is completed, including 0.
+            "rank_score": float(-pts),  # Higher final score = lower rank_score.
+            "display_score": f"{pts} pts",
+            "extra_url": None
+        })
+
     if config.DISABLED_GAMES:
         results = [r for r in results
                    if not any(r["game"].lower().startswith(d) for d in config.DISABLED_GAMES)]

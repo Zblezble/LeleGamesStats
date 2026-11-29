@@ -288,6 +288,16 @@ CASES = [
      "Farflung #53 · 0/500 kmMiss · Miss · Miss · Miss · Miss",
      [("Farflung", "#53", 1, "0/500")]),
 
+    ("krillion",
+     "Krillion #137 🦐\n300\n\n🐟🐟🦑🐟🦑🐟🦑",
+     [("Krillion", "#137", 1, "300 pts")]),
+    ("krillion compact score",
+     "Krillion #138 🦐300\n\n🐟🐟🦑🐟🦑🐟🦑",
+     [("Krillion", "#138", 1, "300 pts")]),
+    ("krillion zero is completed",
+     "Krillion #139 🦐\n0\n\n🐟🐟🐟🐟🐟🐟🐟",
+     [("Krillion", "#139", 1, "0 pts")]),
+
     # --- Negatives: must NOT match ---
     ("banter about wordle", "did you play wordle today?", []),
     ("banter about globle", "this globle is impossible", []),
@@ -325,6 +335,9 @@ RANK_CASES = [
      "Farflung #52 · 140/500 km · Common · Uncommon · Rare · Elusive · Farflung\n"
      "https://farflung.game/s/example?e=52",
      [("Farflung", "#52", 1, -140.0004, "140/500 (Farflung)")]),
+    ("krillion ranks final score higher-is-better",
+     "Krillion #137 🦐\n300\n\n🐟🐟🦑🐟🦑🐟🦑",
+     [("Krillion", "#137", 1, -300.0, "300 pts")]),
 ]
 
 
