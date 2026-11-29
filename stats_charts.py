@@ -339,6 +339,17 @@ def _score_from_row(day: date, solved: object, display_score: str | None,
             return DailyScore(day, "score", score, maximum)
         return None
 
+    if games.score_chart_family(game_name) == "Krillion":
+        if solved == 0:
+            return DailyScore(day, "dnf", None, None, None)
+        points = _SCORE_POINTS.match(display)
+        if not points:
+            return None
+        score = number(points.group(1))
+        if 0 <= score <= meta["max_score"]:
+            return DailyScore(day, "score", score, None)
+        return None
+
     if games.score_chart_family(game_name) == "Farflung":
         if solved == 0:
             return DailyScore(day, "dnf", None, None, None)

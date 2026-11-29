@@ -118,6 +118,11 @@ SCORE_CHART_GAMES = {
         "renderer": "scaled_score", "max_score": 500, "unit": "km",
         "fixed_axis": True, "axis_label": "Distance (higher = better)",
     },
+    # Krillion's total depth score is primary; higher means rarer/deeper.
+    "Krillion": {
+        "renderer": "scaled_score", "max_score": 700, "unit": "pts",
+        "fixed_axis": True, "axis_label": "Depth (higher = better)",
+    },
 }
 
 

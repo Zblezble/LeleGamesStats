@@ -520,6 +520,7 @@ class AttemptModelTests(unittest.TestCase):
             "Redactle": "scaled_score",
             "Roughly (Where from)": "scaled_score",
             "Farflung": "scaled_score",
+            "Krillion": "scaled_score",
             "Thursday Thirty": "scaled_score",
         }
         self.assertEqual(
@@ -554,6 +555,10 @@ class AttemptModelTests(unittest.TestCase):
             stats_charts.score_chart_meta("Farflung")["max_score"], 500)
         self.assertTrue(
             stats_charts.score_chart_meta("Farflung").get("fixed_axis"))
+        self.assertEqual(
+            stats_charts.score_chart_meta("Krillion")["max_score"], 700)
+        self.assertTrue(
+            stats_charts.score_chart_meta("Krillion").get("fixed_axis"))
 
     def test_score_states_are_validated(self):
         scored(day(1), 0, 12)
@@ -780,6 +785,43 @@ class AttemptModelTests(unittest.TestCase):
             self.assertEqual(
                 stats_charts.summarize_scaled_scores(results, unit="km"),
                 "Played: 3/3 days\nAvg: 283.3 km\nBest: 500 km",
+            )
+        finally:
+            cleanup(old_path, old_today, path)
+
+    def test_krillion_uses_depth_score_on_fixed_axis(self):
+        old_path, old_today, path = fresh_db("2026-11-18")
+        try:
+            add_score("2026-11-15", 1, "Alice", "Krillion", "#137", 1,
+                      -300.0, "300 pts")
+            add_score("2026-11-16", 1, "Alice", "Krillion", "#138", 1,
+                      -450.0, "450 pts")
+            add_score("2026-11-17", 1, "Alice", "Krillion", "#139", 1,
+                      0.0, "0 pts")
+            results = stats_charts.load_scores(1, "Krillion", day(15), day(17))
+            self.assertEqual(results, [
+                scored(day(15), 300, None),
+                scored(day(16), 450, None),
+                scored(day(17), 0, None),
+            ])
+            resolved, variants = stats_charts.resolve_chart_game(
+                1, "Krillion", day(15), day(17))
+            self.assertEqual((resolved, variants), ("Krillion", []))
+
+            chart = stats_charts.render_scaled_score_chart(
+                results, 700, day(15), day(17), title="Krillion",
+                unit="pts", fixed_axis=True,
+                axis_label="Depth (higher = better)",
+            )
+            lines = chart.splitlines()
+            self.assertEqual(lines[1], "Depth (higher = better)")
+            self.assertEqual(lines[3], "700 │")
+            self.assertIn("350 │   ▉", lines[8])
+            self.assertNotIn("🦐", chart)
+            self.assertNotIn("🐟", chart)
+            self.assertEqual(
+                stats_charts.summarize_scaled_scores(results, unit="pts"),
+                "Played: 3/3 days\nAvg: 250 pts\nBest: 450 pts",
             )
         finally:
             cleanup(old_path, old_today, path)
