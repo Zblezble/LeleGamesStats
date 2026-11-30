@@ -298,6 +298,19 @@ CASES = [
      "Krillion #139 🦐\n0\n\n🐟🐟🐟🐟🐟🐟🐟",
      [("Krillion", "#139", 1, "0 pts")]),
 
+    ("eraly",
+     "Eraly #46 · I travelled to 1709 AD▰▰▰▰▰▱▱▱▱▱ 355/700\n"
+     "🟦🟩🟧🟩🟩🟧🟧\nhttps://eraly.io",
+     [("Eraly", "#46", 1, "355/700")]),
+    ("eraly score on next line",
+     "Eraly #47 · I travelled to 1500 AD\n▰▰▰▱▱▱▱▱▱▱ 250/700\n"
+     "🟦🟩🟧🟩🟩🟧🟧\nhttps://eraly.io",
+     [("Eraly", "#47", 1, "250/700")]),
+    ("eraly zero is completed",
+     "Eraly #48 · I travelled to 2026 AD▱▱▱▱▱▱▱▱▱▱ 0/700\n"
+     "🟥🟥🟥🟥🟥🟥🟥",
+     [("Eraly", "#48", 1, "0/700")]),
+
     # --- Negatives: must NOT match ---
     ("banter about wordle", "did you play wordle today?", []),
     ("banter about globle", "this globle is impossible", []),
@@ -338,6 +351,10 @@ RANK_CASES = [
     ("krillion ranks final score higher-is-better",
      "Krillion #137 🦐\n300\n\n🐟🐟🦑🐟🦑🐟🦑",
      [("Krillion", "#137", 1, -300.0, "300 pts")]),
+    ("eraly ranks final score higher-is-better",
+     "Eraly #46 · I travelled to 1709 AD▰▰▰▰▰▱▱▱▱▱ 355/700\n"
+     "🟦🟩🟧🟩🟩🟧🟧",
+     [("Eraly", "#46", 1, -355.0, "355/700")]),
 ]
 
 

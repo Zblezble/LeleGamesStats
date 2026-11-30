@@ -521,6 +521,7 @@ class AttemptModelTests(unittest.TestCase):
             "Roughly (Where from)": "scaled_score",
             "Farflung": "scaled_score",
             "Krillion": "scaled_score",
+            "Eraly": "scaled_score",
             "Thursday Thirty": "scaled_score",
         }
         self.assertEqual(
@@ -559,6 +560,10 @@ class AttemptModelTests(unittest.TestCase):
             stats_charts.score_chart_meta("Krillion")["max_score"], 700)
         self.assertTrue(
             stats_charts.score_chart_meta("Krillion").get("fixed_axis"))
+        self.assertEqual(
+            stats_charts.score_chart_meta("Eraly")["max_score"], 700)
+        self.assertTrue(
+            stats_charts.score_chart_meta("Eraly").get("fixed_axis"))
 
     def test_score_states_are_validated(self):
         scored(day(1), 0, 12)
@@ -822,6 +827,43 @@ class AttemptModelTests(unittest.TestCase):
             self.assertEqual(
                 stats_charts.summarize_scaled_scores(results, unit="pts"),
                 "Played: 3/3 days\nAvg: 250 pts\nBest: 450 pts",
+            )
+        finally:
+            cleanup(old_path, old_today, path)
+
+    def test_eraly_uses_travel_score_on_fixed_axis(self):
+        old_path, old_today, path = fresh_db("2026-11-18")
+        try:
+            add_score("2026-11-15", 1, "Alice", "Eraly", "#46", 1,
+                      -350.0, "350/700")
+            add_score("2026-11-16", 1, "Alice", "Eraly", "#47", 1,
+                      -550.0, "550/700")
+            add_score("2026-11-17", 1, "Alice", "Eraly", "#48", 1,
+                      0.0, "0/700")
+            results = stats_charts.load_scores(1, "Eraly", day(15), day(17))
+            self.assertEqual(results, [
+                scored(day(15), 350, 700),
+                scored(day(16), 550, 700),
+                scored(day(17), 0, 700),
+            ])
+            resolved, variants = stats_charts.resolve_chart_game(
+                1, "Eraly", day(15), day(17))
+            self.assertEqual((resolved, variants), ("Eraly", []))
+
+            chart = stats_charts.render_scaled_score_chart(
+                results, 700, day(15), day(17), title="Eraly",
+                unit="pts", fixed_axis=True,
+                axis_label="Travel (higher = better)",
+            )
+            lines = chart.splitlines()
+            self.assertEqual(lines[1], "Travel (higher = better)")
+            self.assertEqual(lines[3], "700 │")
+            self.assertIn("350 │ ▉ ▉", lines[8])
+            self.assertNotIn("🟦", chart)
+            self.assertNotIn("▰", chart)
+            self.assertEqual(
+                stats_charts.summarize_scaled_scores(results, unit="pts"),
+                "Played: 3/3 days\nAvg: 300 pts\nBest: 550 pts",
             )
         finally:
             cleanup(old_path, old_today, path)

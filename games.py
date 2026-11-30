@@ -28,6 +28,7 @@ GAME_META = {
     "Maptap": {"icon": "📍", "desc": "daily geography puzzle", "url": "https://maptap.gg/"},
     "Farflung": {"icon": "🛰️", "desc": "daily five-pin geography expedition", "url": "https://farflung.game/"},
     "Krillion": {"icon": "🦐", "desc": "seven daily rare-answer prompts", "url": "https://krillion.io/"},
+    "Eraly": {"icon": "⏳", "desc": "daily historical time-travel quiz", "url": "https://eraly.io"},
 }
 
 
@@ -122,6 +123,11 @@ SCORE_CHART_GAMES = {
     "Krillion": {
         "renderer": "scaled_score", "max_score": 700, "unit": "pts",
         "fixed_axis": True, "axis_label": "Depth (higher = better)",
+    },
+    # Eraly's travel score is out of 700; higher means closer historical answers.
+    "Eraly": {
+        "renderer": "scaled_score", "max_score": 700, "unit": "pts",
+        "fixed_axis": True, "axis_label": "Travel (higher = better)",
     },
 }
 

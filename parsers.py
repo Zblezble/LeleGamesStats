@@ -584,6 +584,25 @@ def parse_all_games(text: str) -> list[dict]:
             "extra_url": None
         })
 
+    # 24. ERALY (Eraly #46 · I travelled to 1709 AD / ▰▰▰... 355/700).
+    # The final score is the only authoritative result; the progress squares and
+    # emoji row are presentation-only. Higher travel scores mean closer answers,
+    # so rank_score is negated. A completed 0 is still a finished result.
+    for m in re.finditer(
+        r"Eraly\s+#(\d+)(?:\s*\(Archive\))?(?:\s*🎃)?\s*·\s*I\s+travell?ed\s+to\b"
+        r"[^\n]*(?:\r?\n)?\s*[▰▱]{1,10}\s*(\d{1,3})\s*/\s*700\b",
+        text, re.IGNORECASE
+    ):
+        pid, pts = m.group(1), int(m.group(2))
+        results.append({
+            "game": "Eraly",
+            "puzzle_id": f"#{pid}",
+            "solved": 1,  # A published final score is completed, including 0.
+            "rank_score": float(-pts),  # Higher final score = lower rank_score.
+            "display_score": f"{pts}/700",
+            "extra_url": None
+        })
+
     if config.DISABLED_GAMES:
         results = [r for r in results
                    if not any(r["game"].lower().startswith(d) for d in config.DISABLED_GAMES)]
