@@ -314,6 +314,14 @@ CASES = [
      "🟥🟥🟥🟥🟥🟥🟥",
      [("Eraly", "#48", 1, "0/700")]),
 
+    # --- Somebodle ---
+    ("somebodle",
+     "Somebodle #36 · 6/6\n👤🟥🟧🟥🟥🟧🏆\nhttps://somebodle.andromeda-projects.com",
+     [("Somebodle", "#36", 1, "6/6")]),
+    ("somebodle failed",
+     "Somebodle #37 · X/6\nhttps://somebodle.andromeda-projects.com",
+     [("Somebodle", "#37", 0, "X/6")]),
+
     # --- Negatives: must NOT match ---
     ("banter about wordle", "did you play wordle today?", []),
     ("banter about globle", "this globle is impossible", []),
@@ -358,6 +366,9 @@ RANK_CASES = [
      "Eraly #46 · I travelled to 1709 AD▰▰▰▰▰▱▱▱▱▱ 355/700\n"
      "🟦🟩🟧🟩🟩🟧🟧",
      [("Eraly", "#46", 1, -355.0, "355/700")]),
+    ("somebodle ranks fewer guesses first",
+     "Somebodle #36 · 2/6",
+     [("Somebodle", "#36", 1, 2.0, "2/6")]),
 ]
 
 

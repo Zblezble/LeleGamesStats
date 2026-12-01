@@ -29,6 +29,7 @@ GAME_META = {
     "Farflung": {"icon": "🛰️", "desc": "daily five-pin geography expedition", "url": "https://farflung.game/"},
     "Krillion": {"icon": "🦐", "desc": "seven daily rare-answer prompts", "url": "https://krillion.io/"},
     "Eraly": {"icon": "⏳", "desc": "daily historical time-travel quiz", "url": "https://eraly.io"},
+    "Somebodle": {"icon": "👤", "desc": "guess the daily historical figure in 6 tries", "url": "https://somebodle.andromeda-projects.com"},
 }
 
 
@@ -65,6 +66,7 @@ FIXED_ATTEMPT_GAMES = {
     "Mathle": {"max_attempts": 6},
     "Regionle": {"max_attempts": 7},
     "Chessle": {"max_attempts": 6},
+    "Somebodle": {"max_attempts": 6},
     # Travle's native score is extra guesses, where +0 is a perfect run.
     "Travle": {"max_attempts": 14, "zero_is_best": True},
 }
@@ -226,6 +228,7 @@ def is_ranked_result(game: str, solved: int, rank_score) -> bool:
 DIFFICULTY_GAMES = {
     "Wordle", "Worldle", "Flagle", "Regionle", "Mathle", "Trivmount", "Tradle", "Chessle", "History in Order",
     "Thursday Thirty", "Songless", "Songspot", "Centumth", "Majority", "Magnitudle",
+    "Somebodle",
 }
 
 # First-guess games where hitting on attempt #1 triggers the optional prison mechanic.

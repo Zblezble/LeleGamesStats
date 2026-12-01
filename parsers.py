@@ -604,6 +604,24 @@ def parse_all_games(text: str) -> list[dict]:
             "extra_url": None
         })
 
+    # 25. SOMEBODLE (Somebodle #36 · 6/6). Like Wordle for famous people:
+    # fewer guesses win and X/6 is a DNF. The emoji row is presentation-only.
+    for m in re.finditer(
+        r"Somebodle\s+#(\d+)\s*·?\s*([1-6X])\s*/\s*6\b",
+        text, re.IGNORECASE
+    ):
+        pid, score_ch = m.group(1), m.group(2).upper()
+        solved = 0 if score_ch == "X" else 1
+        tries = int(score_ch) if solved else 99
+        results.append({
+            "game": "Somebodle",
+            "puzzle_id": f"#{pid}",
+            "solved": solved,
+            "rank_score": float(tries),
+            "display_score": f"{score_ch}/6",
+            "extra_url": None
+        })
+
     if config.DISABLED_GAMES:
         results = [r for r in results
                    if not any(r["game"].lower().startswith(d) for d in config.DISABLED_GAMES)]

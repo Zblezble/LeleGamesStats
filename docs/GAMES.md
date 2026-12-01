@@ -24,6 +24,7 @@
 | 📏 | Roughly | Daily estimation duels. | [Play](https://roughly.is) |
 | 🎵 | Songless | Guess songs from short clips, per genre. | [Play](https://lessgames.com/songless) |
 | 🎧 | Songspot | Guess 5 songs for daily points. | [Play](https://songspot.co/daily) |
+| 👤 | Somebodle | Guess the daily historical figure in 6 tries. | [Play](https://somebodle.andromeda-projects.com) |
 | 🧠 | Thursday Thirty | 30-question weekly quiz, on Thursdays. | [Play](https://t30.teuteuf.fr/) |
 | 🚢 | Tradle | Guess which country exports the goods. | [Play](https://tradle.net/) |
 | ✈️ | Travle | Connect two countries across borders. | [Play](https://travle.earth/) |

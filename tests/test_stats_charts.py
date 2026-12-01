@@ -209,6 +209,7 @@ class AttemptModelTests(unittest.TestCase):
             "Mathle": 6,
             "Regionle": 7,
             "Chessle": 6,
+            "Somebodle": 6,
             "Travle": 14,
         }
         self.assertEqual(
