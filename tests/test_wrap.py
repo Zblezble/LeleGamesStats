@@ -682,6 +682,14 @@ def _neutral_lines(name):
         f"{name}, the scoreboard will be here tomorrow. Threateningly punctual.",
         f"{name}, this broadcast was brought to you by unnecessary precision.",
         f"{name}, thank you for attending today's meeting that could have been a leaderboard.",
+        f"{name}, bananas are berries, but strawberries aren't. Anyway, the scores are in.",
+        f"{name}, butterflies taste with their feet. Please keep this in mind for no particular reason.",
+        f"{name}, a day on Venus is longer than its year. Today's wrap is considerably shorter.",
+        f"{name}, sea otters have pockets of loose skin for storage. Finally, a sensible feature.",
+        f"{name}, today's results come with absolutely no useful life advice.",
+        f"{name}, the closing remarks were selected by an algorithm. Blame accordingly.",
+        f"{name}, please enjoy this brief interval in which nothing needs to be scored.",
+        f"{name}, all this could have been a nap. See you tomorrow.",
     )
 
 
@@ -742,7 +750,7 @@ def test_wrap_comment_categories_expose_new_lines_and_single_german_variant():
     names = {1: "Anna", 2: "Ben", 3: "Cleo", 4: "Dev", 5: "Eli"}
     categories = ("first", "second", "middle", "second_last", "last")
     # Five-player board: each forced index maps cleanly to one category.
-    expected_pool_sizes = dict.fromkeys(categories, 36)
+    expected_pool_sizes = dict.fromkeys(categories, 44)
     original_random = random.Random
     captured = []
 
@@ -775,7 +783,7 @@ def test_wrap_comment_categories_expose_new_lines_and_single_german_variant():
 
             name, pts = names[standings[index][0]], standings[index][1]
             neutral = _neutral_lines(name)
-            assert len(neutral) == 14
+            assert len(neutral) == 22
             assert pool[-len(neutral):] == list(neutral), (category, pool)
             placement_lines = pool[:-len(neutral)]
             assert len(placement_lines) == 22, (category, placement_lines)
