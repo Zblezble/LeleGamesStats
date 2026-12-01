@@ -36,7 +36,7 @@ The operator has access to the bot's hosting environment and database. The bot s
 
 ## 5. Hosting and service providers
 
-The current private deployment is hosted on **Bot-Hosting.net**. Its persistent `scores.db` SQLite database, application files, console output, and any host-managed backups are processed on the hosting provider's infrastructure. The provider may use infrastructure providers and storage locations described in its [Data Processing Agreement](https://bot-hosting.net/legal/dpa). The application does not itself encrypt the SQLite database; the provider describes encryption of backup copies.
+The current private deployment is hosted on **Bot-Hosting.net**. Its persistent `scores.db` SQLite database, application files, console output, and any host-managed backups are processed on the hosting provider's infrastructure. The hosting provider may handle stored data and backups according to its own terms and privacy practices. The application does not itself encrypt the SQLite database. Consult the hosting provider's published policies for current details about infrastructure, storage locations, and backup handling.
 
 The bot may download preselected GIF files from external websites for occasional game-related messages. It does not intentionally send user IDs or submitted message text to those GIF providers.
 
