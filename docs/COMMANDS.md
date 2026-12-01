@@ -13,6 +13,7 @@ All commands are guild-only. If `SCORE_CHANNEL_ID` is configured, slash commands
 | `/missing` | Show your remaining games for today. | Private embed. |
 | `/games` | List enabled games alphabetically. | Private embed. |
 | `/week` | Show the last seven days’ recap. | Public embed. |
+| `/activity` | Show group participation per game over the last 30 days. | Private embed. |
 | `/wrap` | Post an available daily wrap. | Public wrap; private confirmation. |
 | `/board` | Repost today’s board at the bottom of the channel. | Public board; private confirmation. |
 | `/layout_switch` | Toggle the board layout. | Public board; private confirmation. |
@@ -107,6 +108,17 @@ Builds a recap for the inclusive seven-day window ending today in `BOT_TZ`.
 - Weekly points are the sum of each day’s normal daily podium points, not a re-ranking of the whole week as one competition.
 - Includes historical weekly difficulty where enough eligible history exists.
 - The command is public and does not write a wrap record to the database.
+
+## `/activity`
+
+Builds a group participation report for the inclusive 30-day window ending today in `BOT_TZ`.
+
+- One line per game: distinct players, active days, and total results.
+- Ranked by distinct players, then active days, then results, then name.
+- Variants fold into their base game, so `Chessle (Medium)` and `Chessle (Hard)` count as Chessle.
+- Games from the enabled registry that nobody played still appear at the bottom with zeros, which makes quiet games easy to spot when deciding what to retire or keep.
+- Disabled games never appear, even if old results are still stored.
+- The command is private and does not write to the database.
 
 ## `/wrap`
 

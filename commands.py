@@ -550,6 +550,15 @@ async def weekly(interaction: discord.Interaction):
         await interaction.response.send_message(embed=embed)
 
 
+async def activity(interaction: discord.Interaction):
+    """Group participation per game over the last 30 days, for retire/keep decisions."""
+    embed = embeds.build_activity_embed(days=30)
+    if embed is None:
+        await interaction.response.send_message("No results logged in the last 30 days.", ephemeral=True)
+    else:
+        await interaction.response.send_message(embed=embed, ephemeral=True)
+
+
 @app_commands.checks.has_permissions(manage_messages=True)
 async def export(interaction: discord.Interaction, days: int | None = None):
     """Export the last N days as a formula-safe CSV, privately to this admin."""
@@ -605,4 +614,5 @@ def register(bot):
     bot.tree.command(name="layout_switch", description="Toggle today's board between compact (3 per row) and wide (one line per game)")(layout_switch)
     bot.tree.command(name="wrap", description="Post yesterday's wrap if it hasn't already been posted")(wrap)
     bot.tree.command(name="week", description="Weekly recap: standings, activity and game difficulty")(weekly)
+    bot.tree.command(name="activity", description="Which games the group played most and least in the last 30 days")(activity)
     bot.tree.command(name="export", description="Export last N days as CSV (admins only, max 31)")(export)

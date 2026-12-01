@@ -10,7 +10,7 @@ import discord
 import config
 import db
 import difficulty
-from games import ACTIVE_GAME_META, game_available_on, get_game_icon, is_ranked_result
+from games import ACTIVE_GAME_META, game_available_on, get_game_icon, is_game_enabled, is_ranked_result
 
 _RATIO_MEDIAN_GAMES = {
     "Centumth", "History in Order", "Magnitudle", "Majority",
@@ -694,6 +694,63 @@ def build_weekly_embed(days: int = 7) -> discord.Embed | None:
     ordered = sorted(totals.items(), key=lambda kv: (-kv[1], names[kv[0]]))
     standings = " · ".join(f"{names[u]} `{p}`" for u, p in ordered) if ordered else "No podium points yet. See you tomorrow."
     embed.add_field(name="Weekly points", value=standings, inline=False)
+    return embed
+
+
+def build_activity_embed(days: int = 30) -> discord.Embed | None:
+    """Group participation per base game over the last `days` days.
+
+    Ranked by distinct players, then active days, then results; variants fold
+    into their base game. Registry games nobody played stay visible at the
+    bottom, so a quiet game remains visible for retire/keep decisions.
+    Returns None when the window has no eligible results.
+    """
+    days = max(int(days), 1)
+    end_text = config.today_str()
+    end_dt = datetime.strptime(end_text, "%Y-%m-%d")
+    start_date = (end_dt - timedelta(days=days - 1)).strftime("%Y-%m-%d")
+
+    with sqlite3.connect(config.DB_PATH) as conn:
+        rows = conn.execute(
+            "SELECT board_date, game, user_id FROM scores WHERE board_date BETWEEN ? AND ?",
+            (start_date, end_text)
+        ).fetchall()
+
+    stats: dict[str, dict] = {}
+    for board_date, game, uid in rows:
+        base = (game or "").split(" (", 1)[0]
+        if not is_game_enabled(base):
+            continue
+        rec = stats.setdefault(base, {"players": set(), "days": set(), "results": 0})
+        rec["players"].add(uid)
+        rec["days"].add(board_date)
+        rec["results"] += 1
+
+    # Registry games without a single result still appear, ranked last.
+    for base in ACTIVE_GAME_META:
+        stats.setdefault(base, {"players": set(), "days": set(), "results": 0})
+    if not any(rec["results"] for rec in stats.values()):
+        return None
+
+    def plural(count: int, word: str) -> str:
+        return f"{count} {word}" + ("" if count == 1 else "s")
+
+    ordered = sorted(stats.items(), key=lambda kv: (
+        -len(kv[1]["players"]), -len(kv[1]["days"]), -kv[1]["results"], kv[0].casefold()))
+    lines = []
+    for game, rec in ordered:
+        icon = get_game_icon(game)
+        lines.append(
+            f"{icon} **{game}** · {plural(len(rec['players']), 'player')} · "
+            f"{plural(len(rec['days']), 'day')} · {plural(rec['results'], 'result')}"
+        )
+
+    embed = discord.Embed(
+        title=f"📊 Game activity · last {days} days",
+        description=f"{start_date} to {end_text} (inclusive)",
+        color=0x38BDF8,
+    )
+    _append_daily_fields(embed, _checklist_fields("Participation", lines))
     return embed
 
 

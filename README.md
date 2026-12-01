@@ -107,6 +107,7 @@ Reposting a result for the same `(date, player, game, puzzle)` replaces the earl
 | `/missing` | Personal checklist of today’s available games. | Private. |
 | `/games` | Alphabetized catalog of enabled games with links. | Private. |
 | `/week` | Seven-day recap with turnout, weekly points, and difficulty. | Public. |
+| `/activity` | Group participation per game over the last 30 days, to spot quiet games. | Private. |
 | `/wrap` | Posts the first available unwrapped day in the trailing week. | Public wrap; private confirmation. |
 | `/board` | Reposts today’s board at the bottom of the channel. | Public board; private confirmation. |
 | `/layout_switch` | Toggles today’s board between compact and wide layouts. | Public board; private confirmation. |
