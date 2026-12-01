@@ -385,7 +385,7 @@ def _prison_group(start_date: str, end_date: str):
 def _wrap_comment(board_date: str, names: dict[int, str], standings: list[tuple[int, int]]) -> str:
     """One playful placement comment for the day, selected deterministically.
 
-    Targets any placement, not only winner and last. Immutable for a given day's wrap.
+    Targets any placement, not only winner and last. Stable for unchanged standings and line pools.
     """
     if not standings:
         return ""
@@ -419,6 +419,19 @@ def _wrap_comment(board_date: str, names: dict[int, str], standings: list[tuple[
             f"First place for {name}. The rest of us were clearly collecting research data.",
             f"{name} tops the board. A suspicious amount of competence for a casual pastime.",
             f"{name}, enjoy the lead. Tomorrow's puzzles have not agreed to cooperate.",
+            f"{name} takes first. Please do not list this as a qualification.",
+            f"🏆 {name} wins with `{pts}` pts. Try not to make it a whole personality.",
+            f"{name} leads the board. The applause is implied to save bandwidth.",
+            f"{name} finishes first. A perfectly normal day to become insufferable.",
+            f"{name} claims the top spot. Autographs are not a supported feature.",
+            f"`{pts}` pts for {name}. The calculator was not taking requests.",
+            f"{name} wins. Somewhere, a humblebrag is being drafted.",
+            f"{name} takes the top spot. Casual competition, allegedly.",
+            f"{name} comes first. Please keep the commemorative merchandise tasteful.",
+            f"{name} wins the day. No premium subscription required, apparently.",
+            f"{name} tops the standings. A rare occasion when refreshing the page pays off.",
+            f"{name} leads with `{pts}` pts. We have no budget for confetti.",
+            f"{name} wins. The trophy is digital; the smugness need not be.",
         ),
         "second": (
             f"{name} lands second with `{pts}` pts. Excellent hostilities resume tomorrow.",
@@ -430,6 +443,19 @@ def _wrap_comment(board_date: str, names: dict[int, str], standings: list[tuple[
             f"Second for {name}. The silver lining is unusually literal today.",
             f"{name} finishes on `{pts}` pts. One more good guess and this becomes a very different speech.",
             f"{name}, an excellent result with just enough disappointment to encourage a rematch.",
+            f"{name} takes second. A strong argument for a two-person trophy.",
+            f"{name} finishes second with `{pts}` pts. The scoreboard lacks a rounding-up option.",
+            f"{name}, silver today. At least it goes with everything.",
+            f"{name} comes second. An excellent position for taking notes.",
+            f"{name} takes second. The headline needed only a minor edit.",
+            f"{name}, a strong finish with an irritatingly specific reservation.",
+            f"{name} places second. The top spot remains on the wish list.",
+            f"`{pts}` pts for {name}. A fine result, with a footnote at the top.",
+            f"{name} finishes second. A nearly complete set of bragging rights.",
+            f"{name} gets silver. The engraver has been told to hold the word champion.",
+            f"{name} takes second. The top row is proving remarkably inconvenient.",
+            f"{name}, a solid second place. The sequel has a clear objective.",
+            f"{name} finishes second. So much for the express lane to first.",
         ),
         "second_last": (
             f"{name} narrowly escapes last. That's a victory with slightly worse marketing.",
@@ -441,6 +467,19 @@ def _wrap_comment(board_date: str, names: dict[int, str], standings: list[tuple[
             f"{name} escapes the wooden spoon. Please stop checking whether the scores are final.",
             f"Not last for {name}. The celebration is small, but legally valid.",
             f"{name}, the person below you would like a word about your victory dance.",
+            f"{name} takes the penultimate spot. A fancy word doing a lot of work.",
+            f"{name} finishes second-last. The lift stopped one floor early.",
+            f"{name}, second from the bottom. A modest improvement in the scenery.",
+            f"{name} gets `{pts}` pts. The rear seat is not quite yours.",
+            f"{name} takes second-last. The lower shelf is fully occupied.",
+            f"{name} finishes next to last. Please accept this very small upgrade.",
+            f"{name}, one from the bottom. A result with very specific selling points.",
+            f"{name} takes second-last. The upward arrow is sold separately.",
+            f"{name} finishes second-last. One rung is still a rung.",
+            f"{name} comes in just above last. Not the sort of distinction that gets a plaque.",
+            f"{name}, second-last today. A result best presented in reverse order.",
+            f"{name} places just above last. The final row has been delegated.",
+            f"{name} finishes next to last. The margin in the ranking is exactly one row.",
         ),
         "middle": (
             f"{name} finishes at `{pts}` pts. A middle-of-the-pack diplomat.",
@@ -452,6 +491,19 @@ def _wrap_comment(board_date: str, names: dict[int, str], standings: list[tuple[
             f"`{pts}` pts for {name}. The statistical equivalent of a sensible cardigan.",
             f"{name} keeps the leaderboard structurally balanced. Somebody has to.",
             f"{name}, safely in the middle: close to the action, far from the paperwork.",
+            f"{name} finishes mid-pack. No dramatic camera angles required.",
+            f"{name} sits in the middle. A sensible default setting.",
+            f"`{pts}` pts for {name}. Neither a typo nor a headline.",
+            f"{name} takes a middle spot. The suspense was largely optional.",
+            f"{name}, mid-pack today. The leaderboard equivalent of room temperature.",
+            f"{name} finishes in the middle. A result best served without commentary. Oops.",
+            f"{name} settles in mid-pack. Please enjoy the regular-sized font.",
+            f"{name}, the middle seats have the same legroom, apparently.",
+            f"{name} takes a middle spot. The extremes can sort themselves out.",
+            f"{name} ends on `{pts}` pts. A result that can be read in an indoor voice.",
+            f"{name} finishes mid-pack. A quiet day for the record books.",
+            f"{name} occupies the middle. The leaderboard's waiting room is open.",
+            f"{name}, mid-pack today. No need to update the group chat bio.",
         ),
         "last": (
             f"Not everyone can be first. {name} found a different way to contribute.",
@@ -465,6 +517,17 @@ def _wrap_comment(board_date: str, names: dict[int, str], standings: list[tuple[
             f"Last place for {name}. The comeback now has a properly dramatic opening chapter.",
             f"{name} gets `{pts}` pts and unlimited material for a revenge arc.",
             f"{name}, even the bottom of the table is still on the table.",
+            f"{name} finishes last. At least scrolling has a destination.",
+            f"{name}, last today. Tomorrow's target is refreshingly uncomplicated.",
+            f"{name} takes the bottom spot. The floor plan is now complete.",
+            f"{name} finishes with `{pts}` pts. The highlight reel will be brief.",
+            f"{name} comes last. The leaderboard's end credits have a featured name.",
+            f"{name}, bottom of the board. A surprisingly exclusive position.",
+            f"{name} finishes last. No need to worry about the pressure of defending first.",
+            f"{name} takes last. The performance review has been postponed indefinitely.",
+            f"{name} finishes at the bottom. Not quite the preferred sort order.",
+            f"{name} comes last. Consider today's result the rough draft.",
+            f"{name} gets `{pts}` pts. The decorative frame may have to wait.",
         ),
     }
     neutral = (
@@ -472,6 +535,16 @@ def _wrap_comment(board_date: str, names: dict[int, str], standings: list[tuple[
         f"{name}, did you know sharks predate trees? Your rematch can probably wait until tomorrow.",
         f"{name}, did you know wombats produce cube-shaped droppings? That's today's unrelated fact. You're welcome.",
         f"{name}, die Punkte sind gezählt. Beschwerden bitte in dreifacher Ausfertigung.",
+        f"{name}, the leaderboard has spoken. It does not offer customer support.",
+        f"{name}, today's numbers are final. Feelings may still be in beta.",
+        f"{name}, please allow the scoreboard to cool before touching it.",
+        f"{name}, this concludes the competitive portion of the procrastination.",
+        f"{name}, the daily wrap is not a substitute for a hobby. Wait.",
+        f"{name}, no spreadsheets were emotionally prepared for this.",
+        f"{name}, the scores are in. Please resume your regularly scheduled nonsense.",
+        f"{name}, the scoreboard will be here tomorrow. Threateningly punctual.",
+        f"{name}, this broadcast was brought to you by unnecessary precision.",
+        f"{name}, thank you for attending today's meeting that could have been a leaderboard.",
     )
     return random.Random(f"{board_date}:line").choice(lines[kind] + neutral)
 
