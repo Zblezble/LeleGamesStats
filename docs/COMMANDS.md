@@ -182,5 +182,6 @@ Exports current score rows as a CSV attachment.
 ## Related documentation
 
 - [README](../README.md)
-- [Scoring and difficulty](../SCORING.md)
+- [Game catalog](GAMES.md)
+- [Scoring and difficulty](SCORING.md)
 - [Game registry source](../games.py)

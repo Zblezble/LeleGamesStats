@@ -1,0 +1,58 @@
+# Supported games
+
+`/games` is the live in-Discord catalog of currently enabled games. This page is a browsable snapshot of the base registry in [`games.py`](../games.py); use the command for the current list in your server.
+
+## Game catalog
+
+| Icon | Game | Description | Play |
+|---|---|---|---|
+| 💯 | Centumth | 100-question daily knowledge quiz. | [Play](https://centumth.com) |
+| ♞ | Chessle | Solve a chess position in six attempts. | [Play](https://wordle.global/en/chessle) |
+| ⏳ | Eraly | Daily historical time-travel quiz. | [Play](https://eraly.io) |
+| 🛰️ | Farflung | Daily five-pin geography expedition. | [Play](https://farflung.game/) |
+| 🚩 | Flagle | Guess the country's flag in 6 tries. | [Play](https://www.flagle.io/) |
+| 🌎 | Globle | Hot/cold country guessing. | [Play](https://globle-game.com) |
+| 🕰️ | History in Order | Put seven events in order with 3 chances. | [Play](https://wordle.global/en/history-order) |
+| 🦐 | Krillion | Seven daily rare-answer prompts. | [Play](https://krillion.io/) |
+| 📐 | Magnitudle | Size-it-up estimation rounds. | [Play](https://magnitudle.com) |
+| 🗳️ | Majority | Guess what the crowd picked. | [Play](https://www.majoritygame.com/) |
+| 📍 | Maptap | Daily geography puzzle. | [Play](https://maptap.gg/) |
+| ➗ | Mathle | Find the hidden equation in 6 tries. | [Play](https://wordle.global/en/mathle) |
+| 🐾 | Metazooa | Guess the animal from its taxonomy. | [Play](https://metazooa.com) |
+| `████` | Redactle | Unredact the hidden Wikipedia article. | [Play](https://redactle.net) |
+| 🧭 | Regionle | Find the mystery region in 7 guesses. | [Play](https://regionle.io/) |
+| 📏 | Roughly | Daily estimation duels. | [Play](https://roughly.is) |
+| 🎵 | Songless | Guess songs from short clips, per genre. | [Play](https://lessgames.com/songless) |
+| 🎧 | Songspot | Guess 5 songs for daily points. | [Play](https://songspot.co/daily) |
+| 🧠 | Thursday Thirty | 30-question weekly quiz, on Thursdays. | [Play](https://t30.teuteuf.fr/) |
+| 🚢 | Tradle | Guess which country exports the goods. | [Play](https://tradle.net/) |
+| ✈️ | Travle | Connect two countries across borders. | [Play](https://travle.earth/) |
+| 🏔️ | Trivmount | 12 trivia questions to the summit. | [Play](https://trivmount.com/) |
+| 🟩 | Wordle | Daily 5-letter word, 6 tries. | [Play](https://www.nytimes.com/games/wordle) |
+| 🗺️ | Worldle | Guess the country from its outline. | [Play](https://worldle.teuteuf.fr) |
+
+## Variants
+
+Variants resolve to their base game for catalog metadata, while meaningful modes can keep distinct stored names and history.
+
+| Base game | Variant | Registry note |
+|---|---|---|
+| Chessle | `Chessle (Medium)` | Preferred variant for Chessle history charts. |
+| Magnitudle | `Magnitudle (Size It Up)` | Preferred variant for Magnitudle history charts. |
+| Roughly | `Roughly (Where from)` | Separate score-chart family for the actively played Where-from grid shares. `Roughly (Where)` is an alias for the same chart family. |
+
+## Scheduling and resets
+
+- **Thursday Thirty** is a weekly quiz. It appears in `/missing` only on Thursdays, but a shared result still counts on any day it is posted.
+- **Redactle** resets at **17:00**. The `/games` footer notes midnight in the viewer's local time as the general reset time for games.
+
+## Disabled games
+
+Configured entries in `DISABLED_GAMES` can hide games from `/games` and `/missing`. This snapshot lists the full base registry regardless of local configuration.
+
+## Related documentation
+
+- [Project README](../README.md)
+- [Command reference](COMMANDS.md)
+- [Scoring and difficulty](SCORING.md)
+- [Game registry source: `GAME_META` and related registries](../games.py)

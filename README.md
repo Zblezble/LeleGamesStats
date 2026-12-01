@@ -12,7 +12,7 @@ flowchart LR
     C --> D[Daily board, wraps, stats, trends]
 ```
 
-**Documentation:** [Scoring](SCORING.md) · [Command reference](docs/COMMANDS.md)
+**Documentation:** [Scoring](docs/SCORING.md) · [Commands](docs/COMMANDS.md) · [Games](docs/GAMES.md)
 
 ## What it does
 
@@ -89,7 +89,7 @@ On startup, the bot initializes `scores.db`, syncs slash commands, and prints it
 | `SCORE_CHANNEL_ID` | Strongly recommended | Unset | Numeric ID of the results channel. When unset, message ingestion watches every guild text channel the bot can see. |
 | `BOT_TZ` | Recommended | Server-local time | IANA timezone used for daily board dates, for example `Europe/Warsaw`. Invalid values fall back to server-local time. |
 | `DISABLED_GAMES` | No | Empty | Comma-separated game prefixes to ignore, for example `Wordle,Chessle`. Disabled games are hidden from `/games` and `/missing`. |
-| `PRISON_ENABLED` | No | Disabled | Set to `1`, `true`, `yes`, or `on` to enable the optional first-attempt prison penalty. See [Scoring](SCORING.md). |
+| `PRISON_ENABLED` | No | Disabled | Set to `1`, `true`, `yes`, or `on` to enable the optional first-attempt prison penalty. See [Scoring](docs/SCORING.md). |
 | `DEBUG_LOG` | No | Disabled | Any non-empty value enables console diagnostics. `python main.py --debug` also enables it. |
 
 ## Using the bot
@@ -119,11 +119,11 @@ All slash commands are guild-only. When `SCORE_CHANNEL_ID` is set, they are rest
 
 ## Supported games
 
-The bot supports more than twenty daily and weekly puzzle games across word, geography, music, trivia, history, estimation, and chess categories. Avoid relying on a copied list here: `/games` is the authoritative catalog of currently enabled games, with descriptions and play links.
+The bot supports more than twenty daily and weekly puzzle games across word, geography, music, trivia, history, estimation, and chess categories. A browsable catalog is in [docs/GAMES.md](docs/GAMES.md), while `/games` remains the authoritative in-Discord list of currently enabled games.
 
 Meaningful variants such as `Chessle (Medium)`, `Magnitudle (Size It Up)`, and `Roughly (Where from)` are kept separate where their scoring is not comparable. Thursday Thirty appears in `/missing` on Thursdays, but a shared result still counts on any day it is posted.
 
-The full registry is in [`games.py`](games.py).
+The source registry is in [`games.py`](games.py).
 
 ## Scoring
 
@@ -131,7 +131,7 @@ Daily points use a 3/2/1 podium per `(game, puzzle)`, with ties sharing placemen
 
 Historical difficulty is separate from ranking and points: it compares today’s group performance with the same game and variant’s own recent history. It never changes `rank_score`, placements, or podium points.
 
-Detailed formulas and ordering rules are in [SCORING.md](SCORING.md).
+Detailed formulas and ordering rules are in [docs/SCORING.md](docs/SCORING.md).
 
 ## Running and protecting your data
 
