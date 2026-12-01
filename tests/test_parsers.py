@@ -172,6 +172,9 @@ CASES = [
     ("majority mangled percent",
      "Majority #65\n☆☆⭐⭐☆\n2/5 majorities · 64kkk% crowd sync\nhttps://www.majoritygame.com/",
      [("Majority", "#65", 1, "2/5 (64%)")]),
+    ("majority with bonus round line",
+     "Majority #92\n☆⭐☆☆⭐\nBonus round: ✖️\n2/5 majorities · 70% crowd sync\nhttps://www.majoritygame.com",
+     [("Majority", "#92", 1, "2/5 (70%)")]),
 
     # --- Trivmount ---
     ("trivmount partial",
