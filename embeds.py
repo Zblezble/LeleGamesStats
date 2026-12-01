@@ -545,6 +545,14 @@ def _wrap_comment(board_date: str, names: dict[int, str], standings: list[tuple[
         f"{name}, the scoreboard will be here tomorrow. Threateningly punctual.",
         f"{name}, this broadcast was brought to you by unnecessary precision.",
         f"{name}, thank you for attending today's meeting that could have been a leaderboard.",
+        f"{name}, bananas are berries, but strawberries aren't. Anyway, the scores are in.",
+        f"{name}, butterflies taste with their feet. Please keep this in mind for no particular reason.",
+        f"{name}, a day on Venus is longer than its year. Today's wrap is considerably shorter.",
+        f"{name}, sea otters have pockets of loose skin for storage. Finally, a sensible feature.",
+        f"{name}, today's results come with absolutely no useful life advice.",
+        f"{name}, the closing remarks were selected by an algorithm. Blame accordingly.",
+        f"{name}, please enjoy this brief interval in which nothing needs to be scored.",
+        f"{name}, all this could have been a nap. See you tomorrow.",
     )
     return random.Random(f"{board_date}:line").choice(lines[kind] + neutral)
 
