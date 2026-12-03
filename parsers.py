@@ -622,6 +622,30 @@ def parse_all_games(text: str) -> list[dict]:
             "extra_url": None
         })
 
+    # 26. PLAIN (Plain #47 ✈️ 5,583 m / Top 9% today). The final altitude is
+    # the only authoritative result; higher is better (10 m per point, ceiling
+    # 10,000 m). A lower "Top N% today" crowd rank is a tiny tiebreak. The
+    # per-round emoji row is presentation-only, and the :airplane: shortcode
+    # form is accepted next to the real emoji. A completed 0 m is not a DNF.
+    for m in re.finditer(
+        r"Plain\s+#(\d+)\s*(?::airplane:|✈\ufe0f?)?\s*([\d,]{1,7})\s*m\b"
+        r"(?:(?:\r?\n[^\n]*){0,4}?\r?\nTop\s*(\d{1,3})\s*%\s*today\b)?",
+        text, re.IGNORECASE
+    ):
+        pid, altitude_text = m.group(1), m.group(2)
+        altitude = int(altitude_text.replace(",", ""))
+        top_pct = int(m.group(3)) if m.group(3) else None
+        rank = -(altitude + (top_pct / 10000 if top_pct else 0))
+        display = f"{altitude_text} m" + (f" (Top {top_pct}%)" if top_pct else "")
+        results.append({
+            "game": "Plain",
+            "puzzle_id": f"#{pid}",
+            "solved": 1,  # A published altitude is completed, including 0 m.
+            "rank_score": rank,
+            "display_score": display,
+            "extra_url": None
+        })
+
     if config.DISABLED_GAMES:
         results = [r for r in results
                    if not any(r["game"].lower().startswith(d) for d in config.DISABLED_GAMES)]

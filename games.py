@@ -30,6 +30,7 @@ GAME_META = {
     "Krillion": {"icon": "🦐", "desc": "seven daily rare-answer prompts", "url": "https://krillion.io/"},
     "Eraly": {"icon": "⏳", "desc": "daily historical time-travel quiz", "url": "https://eraly.io"},
     "Somebodle": {"icon": "👤", "desc": "guess the daily historical figure in 6 tries", "url": "https://somebodle.andromeda-projects.com"},
+    "Plain": {"icon": "🛩️", "desc": "guess closest to seven daily number targets", "url": "https://playplain.app"},
 }
 
 
@@ -130,6 +131,12 @@ SCORE_CHART_GAMES = {
     "Eraly": {
         "renderer": "scaled_score", "max_score": 700, "unit": "pts",
         "fixed_axis": True, "axis_label": "Travel (higher = better)",
+    },
+    # Plain's final altitude is the only authoritative result; higher is better.
+    # The top-% crowd rank is only a tiny parser tiebreak and is not charted.
+    "Plain": {
+        "renderer": "scaled_score", "max_score": 10000, "unit": "m",
+        "fixed_axis": True, "axis_label": "Altitude (higher = better)",
     },
 }
 

@@ -322,9 +322,24 @@ CASES = [
      "Somebodle #37 · X/6\nhttps://somebodle.andromeda-projects.com",
      [("Somebodle", "#37", 0, "X/6")]),
 
+    # --- Plain ---
+    ("plain",
+     "Plain #47 ✈️ 5,583 m\n🎯🟨🟥🎯🟩🟥🟧\nTop 9% today\nCan you beat me? 👇\nhttps://playplain.app/c/EHXMYS",
+     [("Plain", "#47", 1, "5,583 m (Top 9%)")]),
+    ("plain shortcode airplane",
+     "Plain #47 :airplane: 5,583 m\n:dart::yellow_square::red_square::dart::green_square::red_square::orange_square:\nTop 9% today\nCan you beat me? :point_down:\nhttps://playplain.app/c/EHXMYS",
+     [("Plain", "#47", 1, "5,583 m (Top 9%)")]),
+    ("plain without crowd rank",
+     "Plain #48 ✈️ 7,214 m\nhttps://playplain.app/c/ABCDE",
+     [("Plain", "#48", 1, "7,214 m")]),
+    ("plain zero is completed",
+     "Plain #49 0 m\nTop 100% today",
+     [("Plain", "#49", 1, "0 m (Top 100%)")]),
+
     # --- Negatives: must NOT match ---
     ("banter about wordle", "did you play wordle today?", []),
     ("banter about globle", "this globle is impossible", []),
+    ("banter about plain", "that's plain wrong", []),
     ("trivmount chat mention", "hey did you play Trivmount #40 guys", []),
 ]
 
@@ -369,6 +384,9 @@ RANK_CASES = [
     ("somebodle ranks fewer guesses first",
      "Somebodle #36 · 2/6",
      [("Somebodle", "#36", 1, 2.0, "2/6")]),
+    ("plain ranks higher altitude first",
+     "Plain #47 ✈️ 5,583 m\n🎯🟨🟥🎯🟩🟥🟧\nTop 9% today",
+     [("Plain", "#47", 1, -5583.0009, "5,583 m (Top 9%)")]),
 ]
 
 

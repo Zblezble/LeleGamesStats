@@ -40,6 +40,7 @@ _FARFLUNG_SCORE = re.compile(
     r"^(\d+)\s*/\s*(\d+)(?:\s*km)?(?:\s*·\s*best\s+(\w+))?(?:\s*\((\w+)\))?$",
     re.IGNORECASE,
 )
+_PLAIN_SCORE = re.compile(rf"^({_NUMBER_TEXT})\s*m\b", re.IGNORECASE)
 _GUESS_COUNT = re.compile(r"^(\d+)\s+guesses$", re.IGNORECASE)
 _TRAVEL_SCORE = re.compile(r"^\s*([+-]?\d+)(?:\s*\(([^)]*)\))?")
 _TRAVEL_HINT = re.compile(r"(?:^|\s)(?:(\d+)\s*(?:rady?|hints?)|\?)", re.IGNORECASE)
@@ -386,6 +387,17 @@ def _score_from_row(day: date, solved: object, display_score: str | None,
         if not points:
             return None
         return DailyScore(day, "score", number(points.group(1)), None)
+
+    if games.score_chart_family(game_name) == "Plain":
+        if solved == 0:
+            return DailyScore(day, "dnf", None, None, None)
+        match = _PLAIN_SCORE.match(display)
+        if not match:
+            return None
+        score = number(match.group(1))
+        if 0 <= score <= meta["max_score"]:
+            return DailyScore(day, "score", score, None)
+        return None
 
     if not ratio:
         return None

@@ -327,7 +327,11 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Globle", "#2", 1, 5.0, "5 guesses")
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
-            self.assertIn("Worldle", values)
+            # Discord caps autocomplete at 25 choices; with 26 chartable games
+            # the alphabetically last one appears once a prefix is typed.
+            self.assertEqual(len(values), 25)
+            self.assertNotIn("Worldle", values)
+            self.assertIn("Wordle", values)
             self.assertIn("Chessle", values)
             self.assertIn("Magnitudle", values)
             self.assertIn("Trivmount", values)
@@ -340,9 +344,12 @@ class AttemptModelTests(unittest.TestCase):
             self.assertIn("Roughly (Where from)", values)
             self.assertIn("Farflung", values)
             self.assertIn("Thursday Thirty", values)
+            self.assertIn("Plain", values)
             self.assertNotIn("Roughly (How big)", values)
             self.assertNotIn("Chessle (Medium)", values)
             self.assertNotIn("Magnitudle (Size It Up)", values)
+            prefixed = asyncio.run(commands._chart_game_autocomplete(None, "wor"))
+            self.assertEqual([c.value for c in prefixed], ["Wordle", "Worldle"])
         finally:
             cleanup(old_path, old_today, path)
 
@@ -523,6 +530,7 @@ class AttemptModelTests(unittest.TestCase):
             "Farflung": "scaled_score",
             "Krillion": "scaled_score",
             "Eraly": "scaled_score",
+            "Plain": "scaled_score",
             "Thursday Thirty": "scaled_score",
         }
         self.assertEqual(
@@ -565,6 +573,10 @@ class AttemptModelTests(unittest.TestCase):
             stats_charts.score_chart_meta("Eraly")["max_score"], 700)
         self.assertTrue(
             stats_charts.score_chart_meta("Eraly").get("fixed_axis"))
+        self.assertEqual(
+            stats_charts.score_chart_meta("Plain")["max_score"], 10000)
+        self.assertTrue(
+            stats_charts.score_chart_meta("Plain").get("fixed_axis"))
 
     def test_score_states_are_validated(self):
         scored(day(1), 0, 12)
@@ -865,6 +877,43 @@ class AttemptModelTests(unittest.TestCase):
             self.assertEqual(
                 stats_charts.summarize_scaled_scores(results, unit="pts"),
                 "Played: 3/3 days\nAvg: 300 pts\nBest: 550 pts",
+            )
+        finally:
+            cleanup(old_path, old_today, path)
+
+    def test_plain_uses_altitude_on_fixed_axis(self):
+        old_path, old_today, path = fresh_db("2026-11-19")
+        try:
+            add_score("2026-11-17", 1, "Alice", "Plain", "#45", 1,
+                      -3210.0, "3,210 m")
+            add_score("2026-11-18", 1, "Alice", "Plain", "#46", 1,
+                      -5583.0009, "5,583 m (Top 9%)")
+            add_score("2026-11-19", 1, "Alice", "Plain", "#47", 1,
+                      -7214.0, "7,214 m")
+            results = stats_charts.load_scores(1, "Plain", day(17), day(19))
+            self.assertEqual(results, [
+                scored(day(17), 3210),
+                scored(day(18), 5583),
+                scored(day(19), 7214),
+            ])
+            resolved, variants = stats_charts.resolve_chart_game(
+                1, "Plain", day(17), day(19))
+            self.assertEqual((resolved, variants), ("Plain", []))
+
+            chart = stats_charts.render_scaled_score_chart(
+                results, 10000, day(17), day(19), title="Plain",
+                unit="m", fixed_axis=True,
+                axis_label="Altitude (higher = better)",
+            )
+            lines = chart.splitlines()
+            self.assertEqual(lines[1], "Altitude (higher = better)")
+            self.assertEqual(lines[3], "10000 │")
+            self.assertEqual(lines[6], " 7000 │     ▉")
+            self.assertEqual(lines[8], " 5000 │   ▉ ▉")
+            self.assertEqual(lines[10], " 3000 │ ▉ ▉ ▉")
+            self.assertEqual(
+                stats_charts.summarize_scaled_scores(results, unit="m"),
+                "Played: 3/3 days\nAvg: 5335.7 m\nBest: 7214 m",
             )
         finally:
             cleanup(old_path, old_today, path)
