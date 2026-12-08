@@ -335,6 +335,13 @@ CASES = [
     ("plain zero is completed",
      "Plain #49 0 m\nTop 100% today",
      [("Plain", "#49", 1, "0 m (Top 100%)")]),
+    ("plain jetish challenge share",
+     "Plain #52 ✈️ 2,989 m\n🎯🟨🟥🟧🟥🟥🟥\nCan you beat me? 👇\nhttps://jetish.com/c/A2JE65",
+     [("Plain", "#52", 1, "2,989 m")]),
+    ("plain jetish top streak and week log",
+     "Plain #53 ✈️ 6,500 m\n🎯🟩🟨🟧🟥🎯🟩\nTop 4% today · 🔥 12-day streak\n"
+     "Week log complete: 40,000 m\nCan you beat me? 👇\nhttps://jetish.com/c/ABCDE",
+     [("Plain", "#53", 1, "6,500 m (Top 4%)")]),
 
     # --- Negatives: must NOT match ---
     ("banter about wordle", "did you play wordle today?", []),
@@ -387,6 +394,9 @@ RANK_CASES = [
     ("plain ranks higher altitude first",
      "Plain #47 ✈️ 5,583 m\n🎯🟨🟥🎯🟩🟥🟧\nTop 9% today",
      [("Plain", "#47", 1, -5583.0009, "5,583 m (Top 9%)")]),
+    ("plain jetish share without crowd rank",
+     "Plain #52 ✈️ 2,989 m\n🎯🟨🟥🟧🟥🟥🟥\nCan you beat me? 👇\nhttps://jetish.com/c/A2JE65",
+     [("Plain", "#52", 1, -2989.0, "2,989 m")]),
 ]
 
 

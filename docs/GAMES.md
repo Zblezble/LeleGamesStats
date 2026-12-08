@@ -19,7 +19,7 @@
 | 📍 | Maptap | Daily geography puzzle. | [Play](https://maptap.gg/) |
 | ➗ | Mathle | Find the hidden equation in 6 tries. | [Play](https://wordle.global/en/mathle) |
 | 🐾 | Metazooa | Guess the animal from its taxonomy. | [Play](https://metazooa.com) |
-| 🛩️ | Plain | Guess closest to seven daily number targets. | [Play](https://playplain.app) |
+| 🛩️ | Plain | Jetish: guess closest to seven daily number targets. | [Play](https://jetish.com) |
 | `████` | Redactle | Unredact the hidden Wikipedia article. | [Play](https://redactle.net) |
 | 🧭 | Regionle | Find the mystery region in 7 guesses. | [Play](https://regionle.io/) |
 | 📏 | Roughly | Daily estimation duels. | [Play](https://roughly.is) |

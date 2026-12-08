@@ -64,7 +64,7 @@ In the table below, **lower rank_score wins**. The table describes the stored le
 | **Krillion** | `-total score` | The published final score is authoritative and higher is better. The seven-symbol row is presentation-only. Common score bands are `0–150` Plankton, `151–250` Schooler, `251–350` Rare, `351–449` Deep Cut, and `450+` One in a Krillion. A completed `0` is still a finished result, not a DNF. |
 | **Eraly** | `-total score` | The published final score out of 700 is authoritative and higher is better. The progress squares and per-round emoji row are presentation-only. A completed `0` is still a finished result, not a DNF. |
 | **Somebodle** | `tries` | Fewer guesses win. X/6 is a DNF (99). The emoji row is presentation-only. |
-| **Plain** | `−(altitude m + top rank % / 10000)` | The published altitude is authoritative and higher is better (10 m per point, ceiling 10,000 m). A lower "Top N% today" crowd rank breaks ties. The per-round emoji row is presentation-only. A completed `0 m` is still a finished result, not a DNF. |
+| **Plain** (Jetish) | `−(altitude m + top rank % / 10000)` | The published altitude is authoritative and higher is better (10 m per point, ceiling 10,000 m). A lower "Top N% today" crowd rank breaks ties when the share includes it. Emoji, streak, and week-log lines are presentation-only. A completed `0 m` is still a finished result, not a DNF. |
 
 A compact summary of the typical guess-style games is: **fewer guesses / attempts wins**; the exact failure fallback varies by game (99, 999, or 10000).
 
