@@ -647,6 +647,25 @@ def parse_all_games(text: str) -> list[dict]:
             "extra_url": None
         })
 
+    # 27. PHYSICSLE (Physicsle #707 1/5). Five progressive clues; fewer clues
+    # win and X/5 is a DNF. The blue correct-clue / black / white grid is
+    # presentation-only. daily-le.com/physicsle shares omit the URL scheme.
+    for m in re.finditer(
+        r"Physicsle\s+#(\d+)\s*([1-5X])\s*/\s*5\b",
+        text, re.IGNORECASE
+    ):
+        pid, score_ch = m.group(1), m.group(2).upper()
+        solved = 0 if score_ch == "X" else 1
+        tries = int(score_ch) if solved else 99
+        results.append({
+            "game": "Physicsle",
+            "puzzle_id": f"#{pid}",
+            "solved": solved,
+            "rank_score": float(tries),
+            "display_score": f"{score_ch}/5",
+            "extra_url": None
+        })
+
     if config.DISABLED_GAMES:
         results = [r for r in results
                    if not any(r["game"].lower().startswith(d) for d in config.DISABLED_GAMES)]

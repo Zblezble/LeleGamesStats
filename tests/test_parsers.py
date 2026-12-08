@@ -343,6 +343,17 @@ CASES = [
      "Week log complete: 40,000 m\nCan you beat me? 👇\nhttps://jetish.com/c/ABCDE",
      [("Plain", "#53", 1, "6,500 m (Top 4%)")]),
 
+    # --- Physicsle ---
+    ("physicsle",
+     "Physicsle #707 1/5\n🟦⬜⬜⬜⬜\ndaily-le.com/physicsle",
+     [("Physicsle", "#707", 1, "1/5")]),
+    ("physicsle fifth clue",
+     "Physicsle #708 5/5\n⬛⬛⬛⬛🟦\ndaily-le.com/physicsle",
+     [("Physicsle", "#708", 1, "5/5")]),
+    ("physicsle failed",
+     "Physicsle #709 X/5\n⬛⬛⬛⬛⬛\ndaily-le.com/physicsle",
+     [("Physicsle", "#709", 0, "X/5")]),
+
     # --- Negatives: must NOT match ---
     ("banter about wordle", "did you play wordle today?", []),
     ("banter about globle", "this globle is impossible", []),
@@ -397,6 +408,9 @@ RANK_CASES = [
     ("plain jetish share without crowd rank",
      "Plain #52 ✈️ 2,989 m\n🎯🟨🟥🟧🟥🟥🟥\nCan you beat me? 👇\nhttps://jetish.com/c/A2JE65",
      [("Plain", "#52", 1, -2989.0, "2,989 m")]),
+    ("physicsle ranks fewer revealed clues first",
+     "Physicsle #707 1/5\n🟦⬜⬜⬜⬜\ndaily-le.com/physicsle",
+     [("Physicsle", "#707", 1, 1.0, "1/5")]),
 ]
 
 

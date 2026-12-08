@@ -365,6 +365,16 @@ def test_daily_difficulty_shows_native_median_from_display_scores():
         cleanup(old_path, old_prison, path)
 
 
+def test_physicsle_native_median_uses_five_clue_scores():
+    def entry(display):
+        return (0, "", 1, 0.0, display, None)
+
+    attempts = [entry("1/5"), entry("5/5"), entry("X/5")]
+    assert embeds._native_median("Physicsle", attempts) == "5/5"
+    assert embeds._native_median(
+        "Physicsle", [entry("X/5"), entry("X/5")]) == "X/5"
+
+
 def test_daily_difficulty_disambiguates_repeated_same_game_puzzles():
     old_path, old_prison, path = fresh_db()
     day = "2025-03-14"
@@ -833,6 +843,7 @@ if __name__ == "__main__":
     test_percentile_ordinals_and_display_rounding()
     test_daily_difficulty_uses_ordered_historical_percentiles_and_players()
     test_daily_difficulty_shows_native_median_from_display_scores()
+    test_physicsle_native_median_uses_five_clue_scores()
     test_daily_difficulty_disambiguates_repeated_same_game_puzzles()
     test_daily_and_weekly_difficulty_omitted_without_eligible_comparisons()
     test_weekly_difficulty_uses_instances_and_delegates_days()

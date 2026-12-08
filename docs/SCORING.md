@@ -65,6 +65,7 @@ In the table below, **lower rank_score wins**. The table describes the stored le
 | **Eraly** | `-total score` | The published final score out of 700 is authoritative and higher is better. The progress squares and per-round emoji row are presentation-only. A completed `0` is still a finished result, not a DNF. |
 | **Somebodle** | `tries` | Fewer guesses win. X/6 is a DNF (99). The emoji row is presentation-only. |
 | **Plain** (Jetish) | `−(altitude m + top rank % / 10000)` | The published altitude is authoritative and higher is better (10 m per point, ceiling 10,000 m). A lower "Top N% today" crowd rank breaks ties when the share includes it. Emoji, streak, and week-log lines are presentation-only. A completed `0 m` is still a finished result, not a DNF. |
+| **Physicsle** | `tries` | Fewer revealed clues wins. `X/5` is a DNF (99). The blue correct-clue, black miss, and white unused-clue squares are presentation-only. |
 
 A compact summary of the typical guess-style games is: **fewer guesses / attempts wins**; the exact failure fallback varies by game (99, 999, or 10000).
 

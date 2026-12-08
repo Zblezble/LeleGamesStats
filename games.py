@@ -31,6 +31,7 @@ GAME_META = {
     "Eraly": {"icon": "⏳", "desc": "daily historical time-travel quiz", "url": "https://eraly.io"},
     "Somebodle": {"icon": "👤", "desc": "guess the daily historical figure in 6 tries", "url": "https://somebodle.andromeda-projects.com"},
     "Plain": {"icon": "🛩️", "desc": "Jetish: seven daily number targets", "url": "https://jetish.com"},
+    "Physicsle": {"icon": "⚛️", "desc": "identify a physics phenomenon from 5 clues", "url": "https://daily-le.com/physicsle"},
 }
 
 
@@ -68,6 +69,7 @@ FIXED_ATTEMPT_GAMES = {
     "Regionle": {"max_attempts": 7},
     "Chessle": {"max_attempts": 6},
     "Somebodle": {"max_attempts": 6},
+    "Physicsle": {"max_attempts": 5},
     # Travle's native score is extra guesses, where +0 is a perfect run.
     "Travle": {"max_attempts": 14, "zero_is_best": True},
 }
@@ -235,7 +237,7 @@ def is_ranked_result(game: str, solved: int, rank_score) -> bool:
 DIFFICULTY_GAMES = {
     "Wordle", "Worldle", "Flagle", "Regionle", "Mathle", "Trivmount", "Tradle", "Chessle", "History in Order",
     "Thursday Thirty", "Songless", "Songspot", "Centumth", "Majority", "Magnitudle",
-    "Somebodle",
+    "Somebodle", "Physicsle",
 }
 
 # First-guess games where hitting on attempt #1 triggers the optional prison mechanic.

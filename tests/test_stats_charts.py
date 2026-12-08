@@ -210,6 +210,7 @@ class AttemptModelTests(unittest.TestCase):
             "Regionle": 7,
             "Chessle": 6,
             "Somebodle": 6,
+            "Physicsle": 5,
             "Travle": 14,
         }
         self.assertEqual(
@@ -218,6 +219,7 @@ class AttemptModelTests(unittest.TestCase):
             expected,
         )
         self.assertEqual(stats_charts.max_attempts_for("Regionle"), 7)
+        self.assertEqual(stats_charts.max_attempts_for("Physicsle"), 5)
         self.assertEqual(stats_charts.max_attempts_for("Travle"), 14)
         self.assertTrue(
             stats_charts.fixed_attempt_meta("Travle").get("zero_is_best"))
@@ -327,11 +329,12 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Globle", "#2", 1, 5.0, "5 guesses")
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
-            # Discord caps autocomplete at 25 choices; with 26 chartable games
-            # the alphabetically last one appears once a prefix is typed.
+            # Discord caps autocomplete at 25 choices; with 27 chartable games
+            # the alphabetically last two appear once a prefix is typed.
             self.assertEqual(len(values), 25)
             self.assertNotIn("Worldle", values)
-            self.assertIn("Wordle", values)
+            self.assertNotIn("Wordle", values)
+            self.assertIn("Physicsle", values)
             self.assertIn("Chessle", values)
             self.assertIn("Magnitudle", values)
             self.assertIn("Trivmount", values)
@@ -360,7 +363,7 @@ class AttemptModelTests(unittest.TestCase):
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
             self.assertNotIn("Wordle", values)
-            self.assertIn("Worldle", values)
+            self.assertIn("Physicsle", values)
         finally:
             config.DISABLED_GAMES = old_disabled
 

@@ -120,7 +120,7 @@ All slash commands are guild-only. When `SCORE_CHANNEL_ID` is set, they are rest
 
 ## Supported games
 
-The bot supports more than twenty daily and weekly puzzle games across word, geography, music, trivia, history, estimation, and chess categories. A browsable catalog is in [docs/GAMES.md](docs/GAMES.md), while `/games` remains the authoritative in-Discord list of currently enabled games.
+The bot supports more than twenty daily and weekly puzzle games across word, geography, music, trivia, history, science, estimation, and chess categories. A browsable catalog is in [docs/GAMES.md](docs/GAMES.md), while `/games` remains the authoritative in-Discord list of currently enabled games.
 
 Meaningful variants such as `Chessle (Medium)`, `Magnitudle (Size It Up)`, and `Roughly (Where from)` are kept separate where their scoring is not comparable. Thursday Thirty appears in `/missing` on Thursdays, but a shared result still counts on any day it is posted.
 
