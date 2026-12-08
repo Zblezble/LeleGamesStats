@@ -375,6 +375,27 @@ def test_physicsle_native_median_uses_five_clue_scores():
         "Physicsle", [entry("X/5"), entry("X/5")]) == "X/5"
 
 
+def test_fermi_native_median_uses_final_multipliers():
+    def entry(display):
+        return (0, "", 1, 0.0, display, None)
+
+    multipliers = [entry("4.84× (Top 67%)"), entry("6.16×"), entry("10.9×")]
+    assert embeds._native_median("Fermi", multipliers) == "6.2×"
+    assert embeds._native_median(
+        "Fermi", [entry("4.84×"), entry("6.16×")]) == "5.5×"
+    assert embeds._native_median("Fermi", [entry("01 ↑ 9.09×")]) is None
+
+
+def test_poopguessr_native_median_uses_six_guess_scores():
+    def entry(display):
+        return (0, "", 1, 0.0, display, None)
+
+    attempts = [entry("2/6"), entry("4/6"), entry("X/6")]
+    assert embeds._native_median("PoopGuessr", attempts) == "4/6"
+    assert embeds._native_median(
+        "PoopGuessr", [entry("X/6"), entry("X/6")]) == "X/6"
+
+
 def test_daily_difficulty_disambiguates_repeated_same_game_puzzles():
     old_path, old_prison, path = fresh_db()
     day = "2025-03-14"
@@ -844,6 +865,8 @@ if __name__ == "__main__":
     test_daily_difficulty_uses_ordered_historical_percentiles_and_players()
     test_daily_difficulty_shows_native_median_from_display_scores()
     test_physicsle_native_median_uses_five_clue_scores()
+    test_fermi_native_median_uses_final_multipliers()
+    test_poopguessr_native_median_uses_six_guess_scores()
     test_daily_difficulty_disambiguates_repeated_same_game_puzzles()
     test_daily_and_weekly_difficulty_omitted_without_eligible_comparisons()
     test_weekly_difficulty_uses_instances_and_delegates_days()

@@ -10,6 +10,7 @@
 | ♞ | Chessle | Solve a chess position in six attempts. | [Play](https://wordle.global/en/chessle) |
 | ⏳ | Eraly | Daily historical time-travel quiz. | [Play](https://eraly.io) |
 | 🛰️ | Farflung | Daily five-pin geography expedition. | [Play](https://farflung.game/) |
+| 🧪 | Fermi | Three daily estimation questions; lower error wins. | [Play](https://fermi.gg) |
 | 🚩 | Flagle | Guess the country's flag in 6 tries. | [Play](https://www.flagle.io/) |
 | 🌎 | Globle | Hot/cold country guessing. | [Play](https://globle-game.com) |
 | 🕰️ | History in Order | Put seven events in order with 3 chances. | [Play](https://wordle.global/en/history-order) |
@@ -21,6 +22,7 @@
 | 🐾 | Metazooa | Guess the animal from its taxonomy. | [Play](https://metazooa.com) |
 | ⚛️ | Physicsle | Identify a physics phenomenon from five progressive clues. | [Play](https://daily-le.com/physicsle) |
 | 🛩️ | Plain | Jetish: guess closest to seven daily number targets. | [Play](https://jetish.com) |
+| 💩 | PoopGuessr | Identify the animal from five clues in 6 tries. | [Play](https://poopguessr.com/) |
 | `████` | Redactle | Unredact the hidden Wikipedia article. | [Play](https://redactle.net) |
 | 🧭 | Regionle | Find the mystery region in 7 guesses. | [Play](https://regionle.io/) |
 | 📏 | Roughly | Daily estimation duels. | [Play](https://roughly.is) |

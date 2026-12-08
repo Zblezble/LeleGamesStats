@@ -211,6 +211,7 @@ class AttemptModelTests(unittest.TestCase):
             "Chessle": 6,
             "Somebodle": 6,
             "Physicsle": 5,
+            "PoopGuessr": 6,
             "Travle": 14,
         }
         self.assertEqual(
@@ -220,6 +221,7 @@ class AttemptModelTests(unittest.TestCase):
         )
         self.assertEqual(stats_charts.max_attempts_for("Regionle"), 7)
         self.assertEqual(stats_charts.max_attempts_for("Physicsle"), 5)
+        self.assertEqual(stats_charts.max_attempts_for("PoopGuessr"), 6)
         self.assertEqual(stats_charts.max_attempts_for("Travle"), 14)
         self.assertTrue(
             stats_charts.fixed_attempt_meta("Travle").get("zero_is_best"))
@@ -247,6 +249,35 @@ class AttemptModelTests(unittest.TestCase):
             self.assertEqual(results[2], solved(day(7), 6))
             self.assertEqual(results[3], missing(day(8)))
             self.assertEqual(results[4], missing(day(9)))
+        finally:
+            cleanup(old_path, old_today, path)
+
+    def test_poopguessr_uses_native_attempt_history(self):
+        old_path, old_today, path = fresh_db("2026-11-19")
+        try:
+            add_score("2026-11-17", 1, "Alice", "PoopGuessr", "#190", 1,
+                      2.0, "2/6")
+            add_score("2026-11-18", 1, "Alice", "PoopGuessr", "#191", 0,
+                      99.0, "X/6")
+            results = stats_charts.load_attempts(
+                1, "PoopGuessr", day(17), day(19))
+            self.assertEqual(results, [
+                solved(day(17), 2),
+                dnf(day(18)),
+                missing(day(19)),
+            ])
+            resolved, variants = stats_charts.resolve_chart_game(
+                1, "PoopGuessr", day(17), day(19))
+            self.assertEqual((resolved, variants), ("PoopGuessr", []))
+            chart = stats_charts.render_attempt_chart(
+                results, 6, day(17), day(19), title="PoopGuessr")
+            self.assertIn("POOPGUESSR", chart)
+            self.assertIn("X", chart)
+            self.assertEqual(
+                stats_charts.summarize_attempts(results),
+                "Played: 2/3 days\nSolved: 1/2 (50%)\n"
+                "Avg: 2.0 guesses\nBest: 2 guesses",
+            )
         finally:
             cleanup(old_path, old_today, path)
 
@@ -329,23 +360,25 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Globle", "#2", 1, 5.0, "5 guesses")
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
-            # Discord caps autocomplete at 25 choices; with 27 chartable games
-            # the alphabetically last two appear once a prefix is typed.
+            # Discord caps autocomplete at 25 choices; with 29 chartable games
+            # the alphabetically last four appear once a prefix is typed.
             self.assertEqual(len(values), 25)
             self.assertNotIn("Worldle", values)
             self.assertNotIn("Wordle", values)
+            self.assertNotIn("Trivmount", values)
+            self.assertNotIn("Travle", values)
             self.assertIn("Physicsle", values)
+            self.assertIn("PoopGuessr", values)
             self.assertIn("Chessle", values)
             self.assertIn("Magnitudle", values)
-            self.assertIn("Trivmount", values)
             self.assertIn("Maptap", values)
             self.assertIn("Globle", values)
-            self.assertIn("Travle", values)
             self.assertIn("Metazooa", values)
             self.assertIn("Redactle", values)
             self.assertIn("Songless", values)
             self.assertIn("Roughly (Where from)", values)
             self.assertIn("Farflung", values)
+            self.assertIn("Fermi", values)
             self.assertIn("Thursday Thirty", values)
             self.assertIn("Plain", values)
             self.assertNotIn("Roughly (How big)", values)
@@ -353,6 +386,8 @@ class AttemptModelTests(unittest.TestCase):
             self.assertNotIn("Magnitudle (Size It Up)", values)
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "wor"))
             self.assertEqual([c.value for c in prefixed], ["Wordle", "Worldle"])
+            prefixed = asyncio.run(commands._chart_game_autocomplete(None, "poop"))
+            self.assertEqual([c.value for c in prefixed], ["PoopGuessr"])
         finally:
             cleanup(old_path, old_today, path)
 
@@ -534,6 +569,7 @@ class AttemptModelTests(unittest.TestCase):
             "Krillion": "scaled_score",
             "Eraly": "scaled_score",
             "Plain": "scaled_score",
+            "Fermi": "scaled_score",
             "Thursday Thirty": "scaled_score",
         }
         self.assertEqual(
@@ -580,6 +616,16 @@ class AttemptModelTests(unittest.TestCase):
             stats_charts.score_chart_meta("Plain")["max_score"], 10000)
         self.assertTrue(
             stats_charts.score_chart_meta("Plain").get("fixed_axis"))
+        self.assertIsNone(
+            stats_charts.score_chart_meta("Fermi")["max_score"])
+        self.assertEqual(
+            stats_charts.score_chart_meta("Fermi")["unit"], "×")
+        self.assertTrue(
+            stats_charts.score_chart_meta("Fermi").get("lower_is_better"))
+        self.assertEqual(
+            stats_charts.score_chart_meta("Fermi").get("axis_suffix"), "×")
+        self.assertFalse(
+            stats_charts.score_chart_meta("Fermi").get("fixed_axis"))
 
     def test_score_states_are_validated(self):
         scored(day(1), 0, 12)
@@ -917,6 +963,49 @@ class AttemptModelTests(unittest.TestCase):
             self.assertEqual(
                 stats_charts.summarize_scaled_scores(results, unit="m"),
                 "Played: 3/3 days\nAvg: 5335.7 m\nBest: 7214 m",
+            )
+        finally:
+            cleanup(old_path, old_today, path)
+
+    def test_fermi_uses_native_multiplier_lower_is_better(self):
+        old_path, old_today, path = fresh_db("2026-11-20")
+        try:
+            add_score("2026-11-17", 1, "Alice", "Fermi", "#134", 1,
+                      1.15, "1.15×")
+            add_score("2026-11-18", 1, "Alice", "Fermi", "#135", 1,
+                      4.8567, "4.85× (Top 67%)")
+            add_score("2026-11-19", 1, "Alice", "Fermi", "#136", 1,
+                      10.9, "10.9× (Top 12%)")
+            add_score("2026-11-20", 1, "Alice", "Fermi", "#137", 0,
+                      999.0, "DNF")
+            results = stats_charts.load_scores(1, "Fermi", day(17), day(20))
+            self.assertEqual(results, [
+                scored(day(17), 1.15),
+                scored(day(18), 4.85),
+                scored(day(19), 10.9),
+                score_dnf(day(20)),
+            ])
+            resolved, variants = stats_charts.resolve_chart_game(
+                1, "Fermi", day(17), day(20))
+            self.assertEqual((resolved, variants), ("Fermi", []))
+
+            meta = stats_charts.score_chart_meta("Fermi")
+            chart = stats_charts.render_scaled_score_chart(
+                results, meta["max_score"], day(17), day(20),
+                title="Fermi", unit=meta["unit"],
+                lower_is_better=bool(meta.get("lower_is_better")),
+                axis_suffix=meta.get("axis_suffix"),
+                axis_label=meta.get("axis_label"),
+            )
+            lines = chart.splitlines()
+            self.assertEqual(lines[1], "Error multiplier (lower = better)")
+            self.assertIn("20× │", chart)
+            self.assertIn("X", chart)
+            self.assertEqual(
+                stats_charts.summarize_scaled_scores(
+                    results, unit=meta["unit"], lower_is_better=True,
+                ),
+                "Played: 4/4 days\nAvg: 5.6×\nBest: 1.1×",
             )
         finally:
             cleanup(old_path, old_today, path)

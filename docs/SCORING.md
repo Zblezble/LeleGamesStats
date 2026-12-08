@@ -65,7 +65,9 @@ In the table below, **lower rank_score wins**. The table describes the stored le
 | **Eraly** | `-total score` | The published final score out of 700 is authoritative and higher is better. The progress squares and per-round emoji row are presentation-only. A completed `0` is still a finished result, not a DNF. |
 | **Somebodle** | `tries` | Fewer guesses win. X/6 is a DNF (99). The emoji row is presentation-only. |
 | **Plain** (Jetish) | `−(altitude m + top rank % / 10000)` | The published altitude is authoritative and higher is better (10 m per point, ceiling 10,000 m). A lower "Top N% today" crowd rank breaks ties when the share includes it. Emoji, streak, and week-log lines are presentation-only. A completed `0 m` is still a finished result, not a DNF. |
+| **Fermi** | `multiplier + top rank % / 10000` | The final displayed error multiplier is authoritative and **lower is better**. The three question multipliers are supporting detail, not attempts to sum. A lower optional `top N%` crowd rank only breaks exact-multiplier ties; the small divisor keeps it from overriding a distinct native score. A posted final multiplier is a completed result. |
 | **Physicsle** | `tries` | Fewer revealed clues wins. `X/5` is a DNF (99). The blue correct-clue, black miss, and white unused-clue squares are presentation-only. |
+| **PoopGuessr** | `tries` | Fewer guesses wins. `X/6` is a DNF (99). The five-column class, diet, habitat, region, and size grid is presentation-only. |
 
 A compact summary of the typical guess-style games is: **fewer guesses / attempts wins**; the exact failure fallback varies by game (99, 999, or 10000).
 
@@ -90,6 +92,7 @@ Ordering follows each game's existing performance rules, with result status appl
 - Valid DNFs and failures are included and normally tie at the bottom. Failure progress is compared only where the parser defines a meaningful progression.
 - Graded games keep measurable partials: Trivmount uses `correct / total`, and History in Order uses its negative placement count. A numeric partial is not an automatic DNF.
 - Maptap's published final score is authoritative, including a completed `0`; it is a valid result, not a DNF.
+- Fermi uses only the final published error multiplier. The three question ratios are not separate attempts or additive scores.
 - Roughly compares the five-round grid estimate first and the reported best-round percentile as the tiebreak. Headline-only and grid-derived shares are not blended when their measurement semantics are incompatible; they use separate difficulty versions/baselines instead.
 
 Missing or corrupt records are not DNFs.

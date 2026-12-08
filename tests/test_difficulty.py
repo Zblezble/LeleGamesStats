@@ -83,6 +83,14 @@ class DifficultyTests(unittest.TestCase):
         self.assertEqual(difficulty._rank("Maptap", 1, 0, "0 pts"), (0, 0.0))
         self.assertEqual(difficulty._rank("History in Order", 0, -4, "4/6"), (0, -4.0))
         self.assertEqual(difficulty._rank("Trivmount", 0, 9900, "11/12"), (0, 9900.0))
+        self.assertEqual(
+            difficulty._rank("Fermi", 1, 4.8567, "4.85× (Top 67%)"),
+            (0, 4.8567),
+        )
+        self.assertEqual(
+            difficulty._rank("PoopGuessr", 1, 2, "2/6"), (0, 2.0))
+        self.assertEqual(
+            difficulty._rank("PoopGuessr", 0, 99, "X/6"), (1, 0.0))
         self.assertEqual(difficulty._rank("Wordle", 0, 999, "X/6"), (1, 0.0))
 
     def test_invalid_attempts_are_excluded(self):

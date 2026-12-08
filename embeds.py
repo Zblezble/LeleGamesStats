@@ -1,4 +1,5 @@
 """Embed builders: the consolidated daily board and the personal /missing checklist."""
+import math
 import random
 import re
 import sqlite3
@@ -17,13 +18,16 @@ _RATIO_MEDIAN_GAMES = {
     "Songless", "Songspot", "Thursday Thirty", "Trivmount",
 }
 _ATTEMPT_MEDIAN_GAMES = {
-    "Chessle", "Flagle", "Mathle", "Physicsle", "Regionle", "Somebodle",
-    "Tradle", "Wordle", "Worldle",
+    "Chessle", "Flagle", "Mathle", "Physicsle", "PoopGuessr", "Regionle",
+    "Somebodle", "Tradle", "Wordle", "Worldle",
 }
 _GUESS_COUNT_MEDIAN_GAMES = {"Globle", "Metazooa", "Redactle"}
 _RATIO_DISPLAY = re.compile(r"^\s*(\d+|X)\s*/\s*([1-9]\d*)", re.IGNORECASE)
 _GUESS_COUNT_DISPLAY = re.compile(r"(\d+)\s*(?:guesses|g)\b", re.IGNORECASE)
 _POINTS_DISPLAY = re.compile(r"^([\d,]+)\s*pts$", re.IGNORECASE)
+_MULTIPLIER_DISPLAY = re.compile(
+    r"^\s*(\d[\d,]*(?:\.\d+)?)\s*[×x]", re.IGNORECASE
+)
 
 
 def _entries_by_game(board_date: str):
@@ -271,6 +275,19 @@ def _native_median(game: str, entries: list[tuple]) -> str | None:
         if not points:
             return None
         return f"{int(_median(points)):,} pts"
+
+    if base_game == "Fermi":
+        multipliers = []
+        for display in displays:
+            match = _MULTIPLIER_DISPLAY.match(display)
+            if not match:
+                continue
+            value = float(match.group(1).replace(",", ""))
+            if math.isfinite(value):
+                multipliers.append(value)
+        if not multipliers:
+            return None
+        return f"{_format_native_number(_median(multipliers))}×"
 
     return None
 

@@ -27,6 +27,26 @@ MAPTAP_ZERO_SHARE = (
     "Final score: 0"
 )
 
+# The native final line is authoritative; the three question multipliers and
+# direction arrows are detail. The displayed 4.85× is the rounded geometric mean.
+FERMI_SHARE = (
+    "Fermi · No. 135\n"
+    "01 ↑ 9.09×\n"
+    "02 ↓ 10.9×\n"
+    "03 ↓ 1.15×\n"
+    "─────────\n"
+    "4.85× score · top 67%\n"
+    "<https://fermi.gg/s/daily>"
+)
+
+# Five clue columns per guess; the header carries the official attempt result.
+POOPGUESSR_SHARE = (
+    "💩 PoopGuessr #191 2/6\n"
+    "🟩🟥🟨🟩🟥\n"
+    "🟩🟩🟩🟩🟩\n"
+    "https://poopguessr.com/"
+)
+
 # The user-supplied share that motivated the grid-first / best-round tiebreak.
 # Grid mean = (0.725 x 3 + 0.15 + 0.925) / 5 = 0.65, native best round = 95%.
 ROUGHLY_FULL_SHARE = (
@@ -343,6 +363,21 @@ CASES = [
      "Week log complete: 40,000 m\nCan you beat me? 👇\nhttps://jetish.com/c/ABCDE",
      [("Plain", "#53", 1, "6,500 m (Top 4%)")]),
 
+    # --- Fermi ---
+    ("fermi final multiplier and crowd rank",
+     FERMI_SHARE,
+     [("Fermi", "#135", 1, "4.85× (Top 67%)")]),
+    ("fermi without crowd rank",
+     FERMI_SHARE.replace(" · top 67%", ""),
+     [("Fermi", "#135", 1, "4.85×")]),
+    ("fermi tolerant separators and ascii multiplication sign",
+     "Fermi • #136\n01 ↑ 9.09x\n02 ↓ 10.9x\n03 ↓ 1.15x\n"
+     "─────────\n12.4 x score",
+     [("Fermi", "#136", 1, "12.4×")]),
+    ("fermi question multipliers alone are not a final score",
+     "Fermi · No. 137\n01 ↑ 9.09×\n02 ↓ 10.9×\n03 ↓ 1.15×",
+     []),
+
     # --- Physicsle ---
     ("physicsle",
      "Physicsle #707 1/5\n🟦⬜⬜⬜⬜\ndaily-le.com/physicsle",
@@ -353,6 +388,19 @@ CASES = [
     ("physicsle failed",
      "Physicsle #709 X/5\n⬛⬛⬛⬛⬛\ndaily-le.com/physicsle",
      [("Physicsle", "#709", 0, "X/5")]),
+
+    # --- PoopGuessr ---
+    ("poopguessr solved",
+     POOPGUESSR_SHARE,
+     [("PoopGuessr", "#191", 1, "2/6")]),
+    ("poopguessr failed",
+     "💩 PoopGuessr #192 X/6\n" + "🟩🟥🟨🟩🟥\n" * 6
+     + "https://poopguessr.com/",
+     [("PoopGuessr", "#192", 0, "X/6")]),
+    ("poopguessr official swedish title uses the canonical game",
+     "💩 Gissa bajset #191 2/6\n🟩🟥🟨🟩🟥\n🟩🟩🟩🟩🟩\n"
+     "https://gissabajset.se/",
+     [("PoopGuessr", "#191", 1, "2/6")]),
 
     # --- Negatives: must NOT match ---
     ("banter about wordle", "did you play wordle today?", []),
@@ -408,9 +456,24 @@ RANK_CASES = [
     ("plain jetish share without crowd rank",
      "Plain #52 ✈️ 2,989 m\n🎯🟨🟥🟧🟥🟥🟥\nCan you beat me? 👇\nhttps://jetish.com/c/A2JE65",
      [("Plain", "#52", 1, -2989.0, "2,989 m")]),
+    ("fermi ranks lower error first with a tiny crowd-rank tiebreak",
+     FERMI_SHARE,
+     [("Fermi", "#135", 1, 4.8567, "4.85× (Top 67%)")]),
+    ("fermi without crowd rank has no tiebreak",
+     FERMI_SHARE.replace(" · top 67%", ""),
+     [("Fermi", "#135", 1, 4.85, "4.85×")]),
+    ("fermi lower crowd rank wins only an exact multiplier tie",
+     FERMI_SHARE.replace("top 67%", "top 12%"),
+     [("Fermi", "#135", 1, 4.8512, "4.85× (Top 12%)")]),
     ("physicsle ranks fewer revealed clues first",
      "Physicsle #707 1/5\n🟦⬜⬜⬜⬜\ndaily-le.com/physicsle",
      [("Physicsle", "#707", 1, 1.0, "1/5")]),
+    ("poopguessr ranks fewer guesses first",
+     POOPGUESSR_SHARE,
+     [("PoopGuessr", "#191", 1, 2.0, "2/6")]),
+    ("poopguessr failure uses the shared DNF sentinel",
+     "💩 PoopGuessr #192 X/6",
+     [("PoopGuessr", "#192", 0, 99.0, "X/6")]),
 ]
 
 
@@ -481,6 +544,36 @@ def roughly_grid_tiebreak_checks() -> tuple[int, list[str]]:
     return checks, failures
 
 
+def fermi_tiebreak_checks() -> tuple[int, list[str]]:
+    """The final multiplier dominates; top-% only breaks an exact tie."""
+    failures: list[str] = []
+    checks = 0
+
+    def check(name, actual, expected):
+        nonlocal checks
+        checks += 1
+        if actual != expected:
+            failures.append(f"{name}\n  expected: {expected!r}\n  got:      {actual!r}")
+
+    baseline = parse_all_games(FERMI_SHARE)[0]
+    better_multiplier = parse_all_games(
+        FERMI_SHARE.replace("4.85× score · top 67%", "4.84× score · top 99%")
+    )[0]
+    better_crowd_rank = parse_all_games(
+        FERMI_SHARE.replace("top 67%", "top 12%")
+    )[0]
+    no_crowd_rank = parse_all_games(
+        FERMI_SHARE.replace(" · top 67%", "")
+    )[0]
+    check("lower final error beats a worse crowd rank",
+          better_multiplier["rank_score"] < baseline["rank_score"], True)
+    check("same error prefers the lower top percentage",
+          better_crowd_rank["rank_score"] < baseline["rank_score"], True)
+    check("crowd rank is a tiebreak, not a required field",
+          no_crowd_rank["rank_score"], 4.85)
+    return checks, failures
+
+
 def main() -> int:
     failures = 0
     for name, text, expected in CASES:
@@ -515,6 +608,13 @@ def main() -> int:
         print(f"FAIL {failure}")
     if not extra_failures:
         print(f"ok   roughly grid midpoint primary / best-round tiebreak ({extra_total} checks)")
+    fermi_total, fermi_failures = fermi_tiebreak_checks()
+    total += fermi_total
+    failures += len(fermi_failures)
+    for failure in fermi_failures:
+        print(f"FAIL {failure}")
+    if not fermi_failures:
+        print(f"ok   Fermi final multiplier primary / crowd-rank tiebreak ({fermi_total} checks)")
     print(f"\n{total - failures}/{total} cases passed")
     return 1 if failures else 0
 

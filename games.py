@@ -27,11 +27,13 @@ GAME_META = {
     "Chessle": {"icon": "♞", "desc": "solve a chess position in six attempts", "url": "https://wordle.global/en/chessle"},
     "Maptap": {"icon": "📍", "desc": "daily geography puzzle", "url": "https://maptap.gg/"},
     "Farflung": {"icon": "🛰️", "desc": "daily five-pin geography expedition", "url": "https://farflung.game/"},
+    "Fermi": {"icon": "🧪", "desc": "three daily estimation questions, lowest error wins", "url": "https://fermi.gg"},
     "Krillion": {"icon": "🦐", "desc": "seven daily rare-answer prompts", "url": "https://krillion.io/"},
     "Eraly": {"icon": "⏳", "desc": "daily historical time-travel quiz", "url": "https://eraly.io"},
     "Somebodle": {"icon": "👤", "desc": "guess the daily historical figure in 6 tries", "url": "https://somebodle.andromeda-projects.com"},
     "Plain": {"icon": "🛩️", "desc": "Jetish: seven daily number targets", "url": "https://jetish.com"},
     "Physicsle": {"icon": "⚛️", "desc": "identify a physics phenomenon from 5 clues", "url": "https://daily-le.com/physicsle"},
+    "PoopGuessr": {"icon": "💩", "desc": "identify the animal from five clues in 6 tries", "url": "https://poopguessr.com/"},
 }
 
 
@@ -70,6 +72,7 @@ FIXED_ATTEMPT_GAMES = {
     "Chessle": {"max_attempts": 6},
     "Somebodle": {"max_attempts": 6},
     "Physicsle": {"max_attempts": 5},
+    "PoopGuessr": {"max_attempts": 6},
     # Travle's native score is extra guesses, where +0 is a perfect run.
     "Travle": {"max_attempts": 14, "zero_is_best": True},
 }
@@ -139,6 +142,14 @@ SCORE_CHART_GAMES = {
     "Plain": {
         "renderer": "scaled_score", "max_score": 10000, "unit": "m",
         "fixed_axis": True, "axis_label": "Altitude (higher = better)",
+    },
+    # Fermi's final displayed error multiplier is authoritative; lower is
+    # better. The optional top-% crowd rank is only a parser tiebreak and is
+    # not charted. There is no fixed maximum, so the axis follows the period.
+    "Fermi": {
+        "renderer": "scaled_score", "max_score": None, "unit": "×",
+        "lower_is_better": True, "axis_suffix": "×",
+        "axis_label": "Error multiplier (lower = better)",
     },
 }
 
@@ -237,7 +248,7 @@ def is_ranked_result(game: str, solved: int, rank_score) -> bool:
 DIFFICULTY_GAMES = {
     "Wordle", "Worldle", "Flagle", "Regionle", "Mathle", "Trivmount", "Tradle", "Chessle", "History in Order",
     "Thursday Thirty", "Songless", "Songspot", "Centumth", "Majority", "Magnitudle",
-    "Somebodle", "Physicsle",
+    "Somebodle", "Physicsle", "PoopGuessr",
 }
 
 # First-guess games where hitting on attempt #1 triggers the optional prison mechanic.

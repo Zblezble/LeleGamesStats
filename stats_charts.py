@@ -41,6 +41,7 @@ _FARFLUNG_SCORE = re.compile(
     re.IGNORECASE,
 )
 _PLAIN_SCORE = re.compile(rf"^({_NUMBER_TEXT})\s*m\b", re.IGNORECASE)
+_FERMI_SCORE = re.compile(rf"^({_NUMBER_TEXT}(?:\.\d+)?)\s*[×x]", re.IGNORECASE)
 _GUESS_COUNT = re.compile(r"^(\d+)\s+guesses$", re.IGNORECASE)
 _TRAVEL_SCORE = re.compile(r"^\s*([+-]?\d+)(?:\s*\(([^)]*)\))?")
 _TRAVEL_HINT = re.compile(r"(?:^|\s)(?:(\d+)\s*(?:rady?|hints?)|\?)", re.IGNORECASE)
@@ -396,6 +397,19 @@ def _score_from_row(day: date, solved: object, display_score: str | None,
             return None
         score = number(match.group(1))
         if 0 <= score <= meta["max_score"]:
+            return DailyScore(day, "score", score, None)
+        return None
+
+    if games.score_chart_family(game_name) == "Fermi":
+        if solved == 0:
+            return DailyScore(day, "dnf", None, None, None)
+        match = _FERMI_SCORE.match(display)
+        if not match:
+            return None
+        score = float(match.group(1).replace(",", ""))
+        maximum = meta.get("max_score")
+        if (math.isfinite(score) and score >= 0
+                and (maximum is None or score <= maximum)):
             return DailyScore(day, "score", score, None)
         return None
 
@@ -788,7 +802,7 @@ def summarize_scaled_scores(daily_results: list[DailyScore], *, unit: str = "pts
     scores = [result.score for result in scored if result.score is not None]
     best = min(scores) if lower_is_better else max(scores)
     marker = "~" if estimated else ""
-    unit_text = unit if unit == "%" else f" {unit}"
+    unit_text = unit if unit in {"%", "×"} else f" {unit}"
     average = f"{marker}{_format_number(sum(scores) / len(scores))}{unit_text}" if scores else "—"
     best_text = f"{marker}{_format_number(best)}{unit_text}" if scores else "—"
     lines = [

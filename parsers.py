@@ -1,6 +1,7 @@
 """Game result parsers. parse_all_games scans a message and returns one dict per result:
 {game, puzzle_id, solved (1/0), rank_score (LOWER IS ALWAYS BETTER), display_score, extra_url}
 """
+import math
 import re
 
 import config
@@ -647,7 +648,43 @@ def parse_all_games(text: str) -> list[dict]:
             "extra_url": None
         })
 
-    # 27. PHYSICSLE (Physicsle #707 1/5). Five progressive clues; fewer clues
+    # 27. FERMI (Fermi · No. 135 ... 4.85× score · top 67%). The final displayed
+    # error multiplier is authoritative: lower is better. The three per-question
+    # multipliers are presentation-only, not attempts and never summed. A lower
+    # optional "top N%" crowd rank breaks exact-score ties; its divisor keeps it
+    # below the native two-decimal score increment. A posted final score,
+    # including 0, is completed rather than a DNF. Tolerate common separators
+    # and an ASCII x while displaying the native multiplication sign.
+    for m in re.finditer(
+        r"Fermi[ \t]*(?:[·•・‧|—–-][ \t]*)?(?:No\.?|#)[ \t]*(\d+)\b[^\r\n]*"
+        r"(?:\r?\n[^\r\n]*){0,15}?\r?\n[ \t]*"
+        r"(\d[\d,]*(?:\.\d+)?)[ \t]*[×x][ \t]*score\b"
+        r"(?:[ \t]*(?:[·•・‧|—–-]|[ \t]+)[ \t]*top[ \t]*(\d{1,3})[ \t]*%)?",
+        text, re.IGNORECASE
+    ):
+        pid, score_text = m.group(1), m.group(2)
+        score = float(score_text.replace(",", ""))
+        if not math.isfinite(score):
+            continue
+        top_pct = int(m.group(3)) if m.group(3) else None
+        if top_pct is not None and not 1 <= top_pct <= 99:
+            top_pct = None
+        rank = round(
+            score + (top_pct / 10000 if top_pct is not None else 0.0), 4
+        )
+        display = f"{score_text}×"
+        if top_pct is not None:
+            display += f" (Top {top_pct}%)"
+        results.append({
+            "game": "Fermi",
+            "puzzle_id": f"#{pid}",
+            "solved": 1,
+            "rank_score": rank,
+            "display_score": display,
+            "extra_url": None
+        })
+
+    # 28. PHYSICSLE (Physicsle #707 1/5). Five progressive clues; fewer clues
     # win and X/5 is a DNF. The blue correct-clue / black / white grid is
     # presentation-only. daily-le.com/physicsle shares omit the URL scheme.
     for m in re.finditer(
@@ -663,6 +700,29 @@ def parse_all_games(text: str) -> list[dict]:
             "solved": solved,
             "rank_score": float(tries),
             "display_score": f"{score_ch}/5",
+            "extra_url": None
+        })
+
+    # 29. POOPGUESSR (💩 PoopGuessr #191 2/6). Six guesses identify an animal;
+    # the class / diet / habitat / region / size grid is presentation-only.
+    # X/6 is a DNF. The official Swedish title Gissa bajset is accepted but
+    # stored under the same canonical game so both shares share one board.
+    for m in re.finditer(
+        r"^[ \t]*💩[ \t]*(?:PoopGuessr|Gissa[ \t]+bajset)[ \t]+#(\d+)"
+        r"[ \t]+([1-6X])[ \t]*/[ \t]*6[ \t]*\r?$",
+        text, re.IGNORECASE | re.MULTILINE
+    ):
+        pid, score_ch = m.group(1), m.group(2).upper()
+        if int(pid) < 1:
+            continue
+        solved = 0 if score_ch == "X" else 1
+        tries = int(score_ch) if solved else 99
+        results.append({
+            "game": "PoopGuessr",
+            "puzzle_id": f"#{pid}",
+            "solved": solved,
+            "rank_score": float(tries),
+            "display_score": f"{score_ch}/6",
             "extra_url": None
         })
 
