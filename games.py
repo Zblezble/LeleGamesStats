@@ -34,6 +34,7 @@ GAME_META = {
     "Plain": {"icon": "🛩️", "desc": "Jetish: seven daily number targets", "url": "https://jetish.com"},
     "Physicsle": {"icon": "⚛️", "desc": "identify a physics phenomenon from 5 clues", "url": "https://daily-le.com/physicsle"},
     "PoopGuessr": {"icon": "💩", "desc": "identify the animal from five clues in 6 tries", "url": "https://poopguessr.com/"},
+    "AtomixQuest": {"icon": "⚗️", "desc": "daily chemistry game, 4 rounds", "url": "https://atomixquest.com/"},
 }
 
 
@@ -92,6 +93,7 @@ def fixed_attempt_family(game_name: str) -> str | None:
 # exists; None means the native displayed denominator/score range can vary.
 SCORE_CHART_GAMES = {
     "Trivmount": {"renderer": "fixed_score", "max_score": 12, "unit": "correct"},
+    "AtomixQuest": {"renderer": "fixed_score", "max_score": 20, "unit": "stars"},
     "History in Order": {"renderer": "fixed_score", "max_score": None, "unit": "correct"},
     "Majority": {"renderer": "fixed_score", "max_score": 5, "unit": "majorities"},
     "Songspot": {"renderer": "fixed_score", "max_score": 5, "unit": "songs"},
@@ -219,7 +221,7 @@ def get_game_icon(game_name: str) -> str:
 # closeness (no elimination). All other games stay elimination-style: only
 # solved runs score points. Stats/'win' semantics are per-parser and unchanged.
 # History in Order partials compete, but only a full match is solved (a win/crown).
-GRADED_GAMES = {"Trivmount", "History in Order"}
+GRADED_GAMES = {"Trivmount", "History in Order", "AtomixQuest"}
 
 
 def is_ranked_result(game: str, solved: int, rank_score) -> bool:
@@ -248,7 +250,7 @@ def is_ranked_result(game: str, solved: int, rank_score) -> bool:
 DIFFICULTY_GAMES = {
     "Wordle", "Worldle", "Flagle", "Regionle", "Mathle", "Trivmount", "Tradle", "Chessle", "History in Order",
     "Thursday Thirty", "Songless", "Songspot", "Centumth", "Majority", "Magnitudle",
-    "Somebodle", "Physicsle", "PoopGuessr",
+    "Somebodle", "Physicsle", "PoopGuessr", "AtomixQuest",
 }
 
 # First-guess games where hitting on attempt #1 triggers the optional prison mechanic.

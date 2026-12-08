@@ -91,6 +91,10 @@ class DifficultyTests(unittest.TestCase):
             difficulty._rank("PoopGuessr", 1, 2, "2/6"), (0, 2.0))
         self.assertEqual(
             difficulty._rank("PoopGuessr", 0, 99, "X/6"), (1, 0.0))
+        self.assertEqual(
+            difficulty._rank("AtomixQuest", 1, -19, "19/20 ★"), (0, -19.0))
+        self.assertEqual(
+            difficulty._rank("AtomixQuest", 0, -9, "9/20 ★"), (0, -9.0))
         self.assertEqual(difficulty._rank("Wordle", 0, 999, "X/6"), (1, 0.0))
 
     def test_invalid_attempts_are_excluded(self):

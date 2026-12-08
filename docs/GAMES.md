@@ -6,6 +6,7 @@
 
 | Icon | Game | Description | Play |
 |---|---|---|---|
+| ⚗️ | AtomixQuest | Daily chemistry game with four 5-star rounds. | [Play](https://atomixquest.com/) |
 | 💯 | Centumth | 100-question daily knowledge quiz. | [Play](https://centumth.com) |
 | ♞ | Chessle | Solve a chess position in six attempts. | [Play](https://wordle.global/en/chessle) |
 | ⏳ | Eraly | Daily historical time-travel quiz. | [Play](https://eraly.io) |

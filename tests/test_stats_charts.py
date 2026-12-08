@@ -360,13 +360,15 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Globle", "#2", 1, 5.0, "5 guesses")
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
-            # Discord caps autocomplete at 25 choices; with 29 chartable games
-            # the alphabetically last four appear once a prefix is typed.
+            # Discord caps autocomplete at 25 choices; with 30 chartable games
+            # the alphabetically last five appear once a prefix is typed.
             self.assertEqual(len(values), 25)
             self.assertNotIn("Worldle", values)
             self.assertNotIn("Wordle", values)
             self.assertNotIn("Trivmount", values)
             self.assertNotIn("Travle", values)
+            self.assertNotIn("Tradle", values)
+            self.assertIn("AtomixQuest", values)
             self.assertIn("Physicsle", values)
             self.assertIn("PoopGuessr", values)
             self.assertIn("Chessle", values)
@@ -388,6 +390,8 @@ class AttemptModelTests(unittest.TestCase):
             self.assertEqual([c.value for c in prefixed], ["Wordle", "Worldle"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "poop"))
             self.assertEqual([c.value for c in prefixed], ["PoopGuessr"])
+            prefixed = asyncio.run(commands._chart_game_autocomplete(None, "atom"))
+            self.assertEqual([c.value for c in prefixed], ["AtomixQuest"])
         finally:
             cleanup(old_path, old_today, path)
 
@@ -555,6 +559,7 @@ class AttemptModelTests(unittest.TestCase):
 
     def test_score_registry_and_metadata(self):
         expected_renderers = {
+            "AtomixQuest": "fixed_score",
             "Trivmount": "fixed_score",
             "History in Order": "fixed_score",
             "Majority": "fixed_score",
@@ -578,6 +583,10 @@ class AttemptModelTests(unittest.TestCase):
             expected_renderers,
         )
         self.assertEqual(stats_charts.score_chart_meta("Trivmount")["max_score"], 12)
+        self.assertEqual(
+            stats_charts.score_chart_meta("AtomixQuest")["max_score"], 20)
+        self.assertEqual(
+            stats_charts.score_chart_meta("AtomixQuest")["unit"], "stars")
         self.assertEqual(stats_charts.score_chart_meta("Maptap")["max_score"], None)
         self.assertEqual(stats_charts.score_chart_meta("Redactle")["max_score"], 100)
         self.assertTrue(
@@ -648,6 +657,36 @@ class AttemptModelTests(unittest.TestCase):
             with self.subTest(hints=invalid_hints):
                 with self.assertRaises(ValueError):
                     DailyScore(day(1), "score", 18, None, invalid_hints)
+
+    def test_atomixquest_uses_fixed_star_score_history(self):
+        old_path, old_today, path = fresh_db("2026-12-09")
+        try:
+            add_score("2026-12-08", 1, "Alice", "AtomixQuest", "08/12", 1,
+                      -19.0, "19/20 ★")
+            add_score("2026-12-09", 1, "Alice", "AtomixQuest", "09/12", 0,
+                      -9.0, "9/20 ★")
+            results = stats_charts.load_scores(
+                1, "AtomixQuest", day(8, 12), day(10, 12))
+            self.assertEqual(results, [
+                scored(day(8, 12), 19, 20),
+                scored(day(9, 12), 9, 20),
+                score_missing(day(10, 12)),
+            ])
+            resolved, variants = stats_charts.resolve_chart_game(
+                1, "AtomixQuest", day(8, 12), day(10, 12))
+            self.assertEqual((resolved, variants), ("AtomixQuest", []))
+            chart = stats_charts.render_fixed_score_chart(
+                results, 20, day(8, 12), day(10, 12),
+                title="AtomixQuest", unit="stars",
+            )
+            self.assertIn("ATOMIXQUEST", chart)
+            self.assertIn("Stars (higher = better)", chart)
+            self.assertEqual(
+                stats_charts.summarize_fixed_scores(results, 20),
+                "Played: 2/3 days\nAvg: 14.0/20\nBest: 19/20\nPerfect: 0",
+            )
+        finally:
+            cleanup(old_path, old_today, path)
 
     def test_fixed_score_chart_boundaries_zero_and_missing(self):
         results = [

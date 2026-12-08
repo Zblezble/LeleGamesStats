@@ -726,6 +726,58 @@ def parse_all_games(text: str) -> list[dict]:
             "extra_url": None
         })
 
+    # 30. ATOMIXQUEST (AtomixQuest 08/12 ⚗️ ... four rounds ... 19/20 ★).
+    # Four modes each award up to five stars; the final total is their sum.
+    # The native share always includes all four rows, even unplayed ☆☆☆☆☆
+    # rounds. Partial days are valid, but 0/20 means nothing was played.
+    atomix_header = re.compile(
+        r"^[ \t]*AtomixQuest[ \t]+(\d{1,2})/(\d{1,2})(?![\d/])[^\r\n]*\r?$",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    atomix_round = re.compile(
+        r"^[ \t]*([🔼🎯🔽❓])\ufe0f?[ \t]+([★☆]{5})[ \t]*\r?$"
+    )
+    atomix_score = re.compile(
+        r"^[ \t]*(?:🏆|⭐|👍|✅|⚗)\ufe0f?[ \t]+[^—\r\n]*?—[ \t]*"
+        r"(\d{1,2})[ \t]*/[ \t]*20[ \t]*★[^\r\n]*$"
+    )
+    atomix_icons = {"🔼", "🎯", "🔽", "❓"}
+    days_in_month = (31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    headers = list(atomix_header.finditer(text))
+    for index, header in enumerate(headers):
+        day, month = int(header.group(1)), int(header.group(2))
+        if not 1 <= month <= 12 or not 1 <= day <= days_in_month[month - 1]:
+            continue
+        end = headers[index + 1].start() if index + 1 < len(headers) else len(text)
+        rounds = {}
+        totals = []
+        # The official share is about twelve lines; leave room for spacing and
+        # optional streak text without scanning into unrelated later results.
+        for line in text[header.end():end].splitlines()[:16]:
+            if match := atomix_round.match(line):
+                icon, cells = match.group(1), match.group(2)
+                rounds[icon] = None if icon in rounds else cells.count("★")
+                continue
+            if match := atomix_score.match(line):
+                totals.append(int(match.group(1)))
+        if set(rounds) != atomix_icons or any(
+                value is None for value in rounds.values()):
+            continue
+        if len(totals) != 1:
+            continue
+        total = sum(rounds.values())
+        if not 1 <= total <= 20 or totals[0] != total:
+            continue
+        complete = all(value >= 1 for value in rounds.values())
+        results.append({
+            "game": "AtomixQuest",
+            "puzzle_id": f"{day:02d}/{month:02d}",
+            "solved": 1 if complete else 0,
+            "rank_score": float(-total),
+            "display_score": f"{total}/20 ★",
+            "extra_url": None
+        })
+
     if config.DISABLED_GAMES:
         results = [r for r in results
                    if not any(r["game"].lower().startswith(d) for d in config.DISABLED_GAMES)]

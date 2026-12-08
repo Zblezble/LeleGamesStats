@@ -396,6 +396,16 @@ def test_poopguessr_native_median_uses_six_guess_scores():
         "PoopGuessr", [entry("X/6"), entry("X/6")]) == "X/6"
 
 
+def test_atomixquest_native_median_preserves_star_units():
+    def entry(display):
+        return (0, "", 1, 0.0, display, None)
+
+    scores = [entry("19/20 ★"), entry("9/20 ★"), entry("17/20 ★")]
+    assert embeds._native_median("AtomixQuest", scores) == "17/20 ★"
+    assert embeds._native_median(
+        "AtomixQuest", [entry("19/20 ★"), entry("18/20 ★")]) == "18.5/20 ★"
+
+
 def test_daily_difficulty_disambiguates_repeated_same_game_puzzles():
     old_path, old_prison, path = fresh_db()
     day = "2025-03-14"
@@ -867,6 +877,7 @@ if __name__ == "__main__":
     test_physicsle_native_median_uses_five_clue_scores()
     test_fermi_native_median_uses_final_multipliers()
     test_poopguessr_native_median_uses_six_guess_scores()
+    test_atomixquest_native_median_preserves_star_units()
     test_daily_difficulty_disambiguates_repeated_same_game_puzzles()
     test_daily_and_weekly_difficulty_omitted_without_eligible_comparisons()
     test_weekly_difficulty_uses_instances_and_delegates_days()

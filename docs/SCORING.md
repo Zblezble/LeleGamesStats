@@ -30,7 +30,7 @@ Yesterday's wrap also shows each standings player's played puzzle results and **
 
 For most games, only solved results compete. Unfinished/DNF players stay visible with their displayed score, but do not earn ranking points.
 
-The graded games are **Trivmount** and **History in Order**: every scored result competes for points, even if it is not a perfect run. A Trivmount zero earns nothing. For History in Order, a numeric partial (e.g. 4/6, or 0/6) can therefore reach the daily podium, but only a full match (placed == total) counts as solved, a win, or a crown.
+The graded games are **Trivmount**, **History in Order**, and **AtomixQuest**: every scored result competes for points, even if it is not a perfect run. A Trivmount zero earns nothing. For History in Order, a numeric partial (e.g. 4/6, or 0/6) can therefore reach the daily podium, but only a full match (placed == total) counts as solved, a win, or a crown. AtomixQuest partial days also compete by stars, but only a day with all four rounds played counts as solved.
 
 ---
 
@@ -41,6 +41,7 @@ In the table below, **lower rank_score wins**. The table describes the stored le
 | Game | rank_score assignment | Notes |
 |---|---|---|
 | **Metazooa** | `guesses` | The number of guesses is the main score. DNF is 999. |
+| **AtomixQuest** | `-stars` | The final total is the sum of four 5-star rounds; higher is better. The optional percentile and streak are presentation-only. All four rounds must be played for a solved day, but valid partial totals still compete through the graded exception. A `0/20` share is ignored because no round was played. |
 | **Centumth** | `-points` | More points is better. Displayed as points / 490. |
 | **Redactle** | `guesses + (10 × arrow hints) + (100 × chat hints) + 0.000001 × seconds` | Up-arrow hints 👆 cost 10 guesses each. Chat hints 💬 cost 100 each. Time is only a tiny tiebreak. DNF uses `10000 + guesses`. |
 | **Flagle** | `tries − 0.05 × bonus emoji count` | Fewer tries wins; bonus emojis reward small rank improvements. DNF is 99, with the same bonus applied. |

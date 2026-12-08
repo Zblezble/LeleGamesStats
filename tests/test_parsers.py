@@ -47,6 +47,30 @@ POOPGUESSR_SHARE = (
     "https://poopguessr.com/"
 )
 
+# Four five-star rounds; the final line must equal their sum.
+ATOMIXQUEST_SHARE = (
+    "AtomixQuest 08/12 ⚗️\n"
+    "Daily chemistry game — 4 rounds\n\n"
+    "🔼 ★★★★☆\n"
+    "🎯 ★★★★★\n"
+    "🔽 ★★★★★\n"
+    "❓ ★★★★★\n\n"
+    "⭐ Excellent — 19/20 ★\n\n"
+    "Play now →\n\n"
+    "https://atomixquest.com/?ref=share"
+)
+ATOMIXQUEST_PARTIAL = (
+    "AtomixQuest 09/12 ⚗️\n"
+    "Daily chemistry game — 4 rounds\n\n"
+    "🔼 ★★★★★\n"
+    "🎯 ☆☆☆☆☆\n"
+    "🔽 ★★★★☆\n"
+    "❓ ☆☆☆☆☆\n\n"
+    "⚗️ Apprentice Chemist — 9/20 ★\n\n"
+    "Play now →\n\n"
+    "https://atomixquest.com/?ref=share"
+)
+
 # The user-supplied share that motivated the grid-first / best-round tiebreak.
 # Grid mean = (0.725 x 3 + 0.15 + 0.925) / 5 = 0.65, native best round = 95%.
 ROUGHLY_FULL_SHARE = (
@@ -402,6 +426,60 @@ CASES = [
      "https://gissabajset.se/",
      [("PoopGuessr", "#191", 1, "2/6")]),
 
+    # --- AtomixQuest ---
+    ("atomixquest supplied share",
+     ATOMIXQUEST_SHARE,
+     [("AtomixQuest", "08/12", 1, "19/20 ★")]),
+    ("atomixquest perfect uses the trophy grade prefix",
+     ATOMIXQUEST_SHARE
+     .replace("🔼 ★★★★☆", "🔼 ★★★★★")
+     .replace("⭐ Excellent — 19/20 ★", "🏆 Perfect — 20/20 ★"),
+     [("AtomixQuest", "08/12", 1, "20/20 ★")]),
+    ("atomixquest partial day is a valid graded score",
+     ATOMIXQUEST_PARTIAL,
+     [("AtomixQuest", "09/12", 0, "9/20 ★")]),
+    ("atomixquest french labels share the same score lines",
+     ATOMIXQUEST_SHARE
+     .replace("Daily chemistry game — 4 rounds",
+              "Jeu de chimie quotidien — 4 manches")
+     .replace("⭐ Excellent — 19/20 ★",
+              "⭐ Excellent — 19/20 ★ · meilleur que 72% des joueurs"),
+     [("AtomixQuest", "08/12", 1, "19/20 ★")]),
+    ("atomixquest optional percentile and streak do not change the score",
+     ATOMIXQUEST_SHARE
+     .replace("⭐ Excellent — 19/20 ★",
+              "⭐ Excellent — 19/20 ★ · top 72% of players")
+     .replace("Play now →", "🔥 12-day streak\nPlay now →"),
+     [("AtomixQuest", "08/12", 1, "19/20 ★")]),
+    ("atomixquest rejects a total that differs from its rounds",
+     ATOMIXQUEST_SHARE.replace("19/20 ★", "18/20 ★"),
+     []),
+    ("atomixquest rejects a missing round",
+     ATOMIXQUEST_SHARE.replace("❓ ★★★★★\n", ""),
+     []),
+    ("atomixquest rejects duplicate round icons",
+     ATOMIXQUEST_SHARE.replace("❓ ★★★★★", "🔼 ★★★★★"),
+     []),
+    ("atomixquest rejects malformed round width",
+     ATOMIXQUEST_SHARE.replace("🔼 ★★★★☆", "🔼 ★★★★☆☆"),
+     []),
+    ("atomixquest rejects a non-native denominator",
+     ATOMIXQUEST_SHARE.replace("19/20 ★", "19/21 ★"),
+     []),
+    ("atomixquest rejects a score without its rounds",
+     "AtomixQuest 08/12 ⚗️\n⭐ Excellent — 19/20 ★",
+     []),
+    ("atomixquest rejects an unplayed zero day",
+     "AtomixQuest 10/12 ⚗️\n🔼 ☆☆☆☆☆\n🎯 ☆☆☆☆☆\n"
+     "🔽 ☆☆☆☆☆\n❓ ☆☆☆☆☆\n⚗️ Apprentice Chemist — 0/20 ★",
+     []),
+    ("atomixquest rejects survival shares",
+     "AtomixQuest Survival ⚗️\n12 rounds\n3,450 points",
+     []),
+    ("atomixquest rejects impossible dates",
+     ATOMIXQUEST_SHARE.replace("08/12", "32/13"),
+     []),
+
     # --- Negatives: must NOT match ---
     ("banter about wordle", "did you play wordle today?", []),
     ("banter about globle", "this globle is impossible", []),
@@ -474,6 +552,12 @@ RANK_CASES = [
     ("poopguessr failure uses the shared DNF sentinel",
      "💩 PoopGuessr #192 X/6",
      [("PoopGuessr", "#192", 0, 99.0, "X/6")]),
+    ("atomixquest ranks higher star totals first",
+     ATOMIXQUEST_SHARE,
+     [("AtomixQuest", "08/12", 1, -19.0, "19/20 ★")]),
+    ("atomixquest partial remains a measurable graded result",
+     ATOMIXQUEST_PARTIAL,
+     [("AtomixQuest", "09/12", 0, -9.0, "9/20 ★")]),
 ]
 
 

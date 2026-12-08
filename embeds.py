@@ -14,7 +14,7 @@ import difficulty
 from games import ACTIVE_GAME_META, game_available_on, get_game_icon, is_game_enabled, is_ranked_result
 
 _RATIO_MEDIAN_GAMES = {
-    "Centumth", "History in Order", "Magnitudle", "Majority",
+    "AtomixQuest", "Centumth", "History in Order", "Magnitudle", "Majority",
     "Songless", "Songspot", "Thursday Thirty", "Trivmount",
 }
 _ATTEMPT_MEDIAN_GAMES = {
@@ -236,7 +236,10 @@ def _native_median(game: str, entries: list[tuple]) -> str | None:
         if len(denominators) != 1 or not numerators:
             return None
         denominator = denominators.pop()
-        return f"{_format_native_number(_median(numerators))}/{denominator}"
+        suffix = " ★" if base_game == "AtomixQuest" else ""
+        return (
+            f"{_format_native_number(_median(numerators))}/{denominator}{suffix}"
+        )
 
     if base_game in _ATTEMPT_MEDIAN_GAMES:
         denominators = set()
