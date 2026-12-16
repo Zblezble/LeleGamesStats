@@ -386,6 +386,18 @@ def test_fermi_native_median_uses_final_multipliers():
     assert embeds._native_median("Fermi", [entry("01 ↑ 9.09×")]) is None
 
 
+def test_metazooa_native_median_accepts_singular_and_legacy_plural():
+    def entry(display):
+        return (0, "", 1, 0.0, display, None)
+
+    assert embeds._native_median(
+        "Metazooa", [entry("1 guess"), entry("1 guesses"), entry("3 guesses")]
+    ) == "1 guess"
+    assert embeds._native_median(
+        "Metazooa", [entry("1 guess"), entry("3 guesses")]
+    ) == "2 guesses"
+
+
 def test_poopguessr_native_median_uses_six_guess_scores():
     def entry(display):
         return (0, "", 1, 0.0, display, None)

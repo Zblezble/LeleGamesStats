@@ -19,7 +19,7 @@ def parse_all_games(text: str) -> list[dict]:
 
     # 1. METAZOOA (Animal #1190); stumped means the player ran out of guesses.
     for m in re.finditer(
-        r"Animal #(\d+).*?\n(?:I figured it out in (\d+) guesses!"
+        r"Animal #(\d+).*?\n(?:I figured it out in (\d+) guess(?:es)?!"
         r"|I gave up[^\n]*|I was stumped[^\n]*)",
         text, re.IGNORECASE
     ):
@@ -31,7 +31,9 @@ def parse_all_games(text: str) -> list[dict]:
             "puzzle_id": f"#{pid}",
             "solved": solved,
             "rank_score": float(g_val),
-            "display_score": f"{g_val} guesses" if solved else "DNF",
+            "display_score": (
+                f"{g_val} {'guess' if g_val == 1 else 'guesses'}"
+            ) if solved else "DNF",
             "extra_url": None
         })
 

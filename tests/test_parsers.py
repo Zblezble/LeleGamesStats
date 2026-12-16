@@ -21,6 +21,12 @@ MAPTAP_SHARE = (
     "86🎓 88🎉 100🎯 83🌟 80👏\n"
     "Final score: 863"
 )
+METAZOOA_ONE_GUESS_SHARE = (
+    ":elephant: Animal #1234 :cat2:\n"
+    "I figured it out in 1 guess!\n"
+    ":green_square:\n"
+    ":fire: 1 | Avg. Guesses: 9.3"
+)
 MAPTAP_ZERO_SHARE = (
     "www.maptap.gg December 3\r\n\r\n"
     "100🎓 92🎉 100🎯 88🌟 95👏\r\n"
@@ -106,6 +112,9 @@ CASES = [
     ("metazooa solved",
      "Animal #1190\nI figured it out in 9 guesses!",
      [("Metazooa", "#1190", 1, "9 guesses")]),
+    ("metazooa singular guess with emoji shortcodes",
+     METAZOOA_ONE_GUESS_SHARE,
+     [("Metazooa", "#1234", 1, "1 guess")]),
     ("metazooa gave up",
      "Animal #1190\nI gave up after 30 guesses.",
      [("Metazooa", "#1190", 0, "DNF")]),
@@ -528,6 +537,9 @@ RANK_CASES = [
     ("somebodle ranks fewer guesses first",
      "Somebodle #36 · 2/6",
      [("Somebodle", "#36", 1, 2.0, "2/6")]),
+    ("metazooa singular guess keeps native rank",
+     METAZOOA_ONE_GUESS_SHARE,
+     [("Metazooa", "#1234", 1, 1.0, "1 guess")]),
     ("plain ranks higher altitude first",
      "Plain #47 ✈️ 5,583 m\n🎯🟨🟥🎯🟩🟥🟧\nTop 9% today",
      [("Plain", "#47", 1, -5583.0009, "5,583 m (Top 9%)")]),

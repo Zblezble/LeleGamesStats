@@ -23,7 +23,9 @@ _ATTEMPT_MEDIAN_GAMES = {
 }
 _GUESS_COUNT_MEDIAN_GAMES = {"Globle", "Metazooa", "Redactle"}
 _RATIO_DISPLAY = re.compile(r"^\s*(\d+|X)\s*/\s*([1-9]\d*)", re.IGNORECASE)
-_GUESS_COUNT_DISPLAY = re.compile(r"(\d+)\s*(?:guesses|g)\b", re.IGNORECASE)
+_GUESS_COUNT_DISPLAY = re.compile(
+    r"(\d+)\s*(?:guess(?:es)?|g)\b", re.IGNORECASE
+)
 _POINTS_DISPLAY = re.compile(r"^([\d,]+)\s*pts$", re.IGNORECASE)
 _MULTIPLIER_DISPLAY = re.compile(
     r"^\s*(\d[\d,]*(?:\.\d+)?)\s*[×x]", re.IGNORECASE
@@ -267,7 +269,9 @@ def _native_median(game: str, entries: list[tuple]) -> str | None:
                    if (match := _GUESS_COUNT_DISPLAY.search(display))]
         if not guesses:
             return None
-        return f"{_format_native_number(_median(guesses))} guesses"
+        median = _median(guesses)
+        unit = "guess" if median == 1 else "guesses"
+        return f"{_format_native_number(median)} {unit}"
 
     if base_game == "Maptap":
         points = []

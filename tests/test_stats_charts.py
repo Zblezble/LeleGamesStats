@@ -557,6 +557,16 @@ class AttemptModelTests(unittest.TestCase):
         finally:
             cleanup(old_path, old_today, path)
 
+    def test_metazooa_singular_and_legacy_one_guess_displays_are_chartable(self):
+        old_path, old_today, path = fresh_db("2026-11-09")
+        try:
+            add_score("2026-11-08", 1, "Alice", "Metazooa", "#1", 1, 1.0, "1 guess")
+            add_score("2026-11-09", 1, "Alice", "Metazooa", "#2", 1, 1.0, "1 guesses")
+            results = stats_charts.load_guesses(1, "Metazooa", day(8), day(9))
+            self.assertEqual(results, [solved(day(8), 1), solved(day(9), 1)])
+        finally:
+            cleanup(old_path, old_today, path)
+
     def test_score_registry_and_metadata(self):
         expected_renderers = {
             "AtomixQuest": "fixed_score",

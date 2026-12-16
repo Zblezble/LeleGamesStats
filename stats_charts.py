@@ -42,7 +42,7 @@ _FARFLUNG_SCORE = re.compile(
 )
 _PLAIN_SCORE = re.compile(rf"^({_NUMBER_TEXT})\s*m\b", re.IGNORECASE)
 _FERMI_SCORE = re.compile(rf"^({_NUMBER_TEXT}(?:\.\d+)?)\s*[×x]", re.IGNORECASE)
-_GUESS_COUNT = re.compile(r"^(\d+)\s+guesses$", re.IGNORECASE)
+_GUESS_COUNT = re.compile(r"^(\d+)\s+guess(?:es)?$", re.IGNORECASE)
 _TRAVEL_SCORE = re.compile(r"^\s*([+-]?\d+)(?:\s*\(([^)]*)\))?")
 _TRAVEL_HINT = re.compile(r"(?:^|\s)(?:(\d+)\s*(?:rady?|hints?)|\?)", re.IGNORECASE)
 
