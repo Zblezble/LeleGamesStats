@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Focused tests for native higher-is-better maximum-score detection.
+"""Focused tests for the curated difficult-game perfect-score GIF.
 
 Run: python -X utf8 -m unittest tests.test_max_score -v
 The shares below use the real parser formats, including scores immediately
-below and above native boundaries and leaderboard tiebreaks.
+below and above native boundaries, excluded easy games, and tiebreaks.
 """
 import os
 import sys
@@ -27,9 +27,6 @@ ATOMIXQUEST_MAX = (
     "Play now →\n"
     "https://atomixquest.com/?ref=share"
 )
-ATOMIXQUEST_NEAR = ATOMIXQUEST_MAX.replace("🔼 ★★★★★", "🔼 ★★★★☆").replace(
-    "🏆 Perfect — 20/20 ★", "⭐ Excellent — 19/20 ★"
-)
 
 
 def parsed(text):
@@ -39,7 +36,7 @@ def parsed(text):
     return results[0]
 
 
-class NativeMaxScoreTests(unittest.TestCase):
+class PerfectScoreTests(unittest.TestCase):
     def assertMax(self, text, expected=True):
         result = parsed(text)
         self.assertIs(
@@ -49,14 +46,11 @@ class NativeMaxScoreTests(unittest.TestCase):
         )
         return result
 
-    def test_fixed_native_caps_use_real_shares_near_boundaries(self):
+    def test_only_approved_games_with_fixed_native_caps_qualify(self):
         cases = [
-            ("Centumth Nov 3, 2026 - Topic Capital Cities\n"
-             "Round 1 recap\nTotal: 490/490", True),
-            ("Centumth Nov 3, 2026 - Topic Capital Cities\n"
-             "Round 1 recap\nTotal: 489/490", False),
             ("Size It Up\n#98\nScore: 500/500", True),
             ("Size It Up\n#98\nScore: 499/500", False),
+            ("Size It Up\n#98\nScore: 501/500", False),
             ("www.maptap.gg November 15\n\n"
              "86🎓 88🎉 100🎯 83🌟 80👏\nFinal score: 1,000", True),
             ("www.maptap.gg November 15\n\n"
@@ -69,78 +63,56 @@ class NativeMaxScoreTests(unittest.TestCase):
              "▰▰▰▰▰▰▰▰▰▱ 699/700\n🟦🟩🟧🟩🟩🟧🟧", False),
             ("Eraly #46 · I travelled to 1709 AD\n"
              "▰▰▰▰▰▰▰▰▰▰ 701/700\n🟦🟩🟧🟩🟩🟧🟧", False),
-            ("Krillion #137 🦐\n700\n\n🐟🐟🦑🐟🦑🐟🦑", True),
-            ("Krillion #137 🦐\n699\n\n🐟🐟🦑🐟🦑🐟🦑", False),
-            ("Krillion #137 🦐\n701\n\n🐟🐟🦑🐟🦑🐟🦑", False),
-            ("Plain #53 ✈️ 10,000 m\nTop 1% today", True),
-            ("Plain #53 ✈️ 9,999 m\nTop 1% today", False),
-            (ATOMIXQUEST_MAX, True),
-            (ATOMIXQUEST_NEAR, False),
         ]
         for text, expected in cases:
             with self.subTest(expected=expected, text=text.splitlines()[0]):
                 self.assertMax(text, expected)
 
-    def test_official_result_denominators_are_the_maximum(self):
+    def test_farflung_requires_its_fixed_500_km_maximum(self):
         cases = [
-            ("Farflung #54 · 400/400 km · Common · Common · Common · Common · Rare",
+            ("Farflung Expedition #50 · 500/500 km · Common · Uncommon · Rare · Elusive · Farflung",
              True),
-            ("Farflung #54 · 399/400 km · Common · Common · Common · Common · Rare",
+            ("Farflung Expedition #50 · 499/500 km · Common · Uncommon · Rare · Elusive · Farflung",
              False),
-            ("Trivmount #40 ⛰️ 12/12", True),
-            ("Trivmount #40 ⛰️ 11/12", False),
-            ("Trivmount #41 ⛰️ 5/5", True),
-            ("History in Order №214 · 6/6", True),
-            ("History in Order №214 · 5/6", False),
-            ("History in Order №300 · 8/8", True),
-            ("I just completed Thursday Thirty Week 33!🧠 30/30 (100%)", True),
-            ("I just completed Thursday Thirty Week 33!🧠 29/30 (97%)", False),
-            ("songspot · Daily Challenge · Nov 9, 2026\n"
-             "3/3 · 1,000 / 2,000 pts", True),
-            ("songspot · Daily Challenge · Nov 9, 2026\n"
-             "2/3 · 2,000 / 2,000 pts", False),
-            ("Songless #431\n"
-             "🟩⬜⬜⬜⬜⬜ [Rock]\n"
-             "🟩⬜⬜⬜⬜⬜ [Pop]", True),
-            ("Songless #431\n"
-             "🟩⬜⬜⬜⬜⬜ [Rock]\n"
-             "⬜⬜⬜⬜⬜⬜ [Pop]", False),
-            ("Majority #64\n☆⭐☆☆⭐\n3/3 majorities · 12% crowd sync", True),
-            ("Majority #64\n☆⭐☆☆⭐\n2/3 majorities · 100% crowd sync", False),
+            ("Farflung Expedition #50 · 501/500 km · Common · Uncommon · Rare · Elusive · Farflung",
+             False),
+            ("Farflung #54 · 400/400 km · Common · Common · Common · Common · Rare",
+             False),
         ]
         for text, expected in cases:
             with self.subTest(expected=expected, text=text.splitlines()[0]):
                 self.assertMax(text, expected)
 
-    def test_tiebreaks_never_replace_the_primary_score(self):
-        # Every one of these is a maximum primary score despite a non-zero
-        # leaderboard tiebreak (rarity, crowd %, points, tries, crowd sync).
-        max_with_tiebreaks = [
-            "Farflung Expedition #50 · 500/500 km · Common · Uncommon · Rare · Elusive · Farflung",
-            "Plain #53 ✈️ 10,000 m\nTop 1% today · 🔥 12-day streak",
+    def test_easy_or_unapproved_perfect_scores_do_not_qualify(self):
+        cases = [
+            ATOMIXQUEST_MAX,
+            "Centumth Nov 3, 2026 - Topic Capital Cities\n"
+            "Round 1 recap\nTotal: 490/490",
+            "History in Order №214 · 6/6",
+            "History in Order №300 · 8/8",
+            "Krillion #137 🦐\n700\n\n🐟🐟🦑🐟🦑🐟🦑",
+            "Majority #64\n☆⭐☆☆⭐\n3/3 majorities · 12% crowd sync",
+            "Plain #53 ✈️ 7,000 m\nTop 10% today",
+            "Plain #53 ✈️ 10,000 m\nTop 1% today",
+            "Songless #431\n"
+            "🟩⬜⬜⬜⬜⬜ [Rock]\n"
+            "🟩⬜⬜⬜⬜⬜ [Pop]",
             "songspot · Daily Challenge · Nov 9, 2026\n"
-            "5/5 · 1 / 6,000 pts",
-            "Songless #432\n"
-            "⬜⬜⬜⬜⬜🟩 [Rock]\n"
-            "⬜⬜⬜⬜⬜🟩 [Pop]\n"
-            "⬜⬜⬜⬜⬜🟩 [Jazz]\n"
-            "⬜⬜⬜⬜⬜🟩 [Soul]\n"
-            "⬜⬜⬜⬜⬜🟩 [Folk]",
-            "Majority #65\n☆☆⭐⭐☆\n5/5 majorities · 0% crowd sync",
+            "3/3 · 2,000 / 2,000 pts",
+            "I just completed Thursday Thirty Week 33!🧠 30/30 (100%)",
+            "Trivmount #40 ⛰️ 12/12",
+            "Trivmount #41 ⛰️ 5/5",
         ]
-        for text in max_with_tiebreaks:
+        for text in cases:
             with self.subTest(game=text.splitlines()[0]):
-                result = self.assertMax(text, True)
-                self.assertNotEqual(result["rank_score"], 0)
+                self.assertMax(text, False)
 
-        # A maximum crowd/tiebreak value cannot rescue a non-maximum primary.
-        self.assertMax(
-            "Majority #65\n☆☆⭐⭐☆\n4/5 majorities · 100% crowd sync", False
+    def test_farflung_tiebreak_cannot_replace_the_primary_score(self):
+        result = self.assertMax(
+            "Farflung Expedition #50 · 500/500 km · Common · Uncommon · Rare · Elusive · Farflung",
+            True,
         )
-        self.assertMax(
-            "songspot · Daily Challenge · Nov 9, 2026\n"
-            "4/5 · 6,000 / 6,000 pts", False
-        )
+        self.assertNotEqual(result["rank_score"], 0)
         self.assertMax(
             "Farflung #50 · 499/500 km · Common · Uncommon · Rare · Elusive · Farflung",
             False,

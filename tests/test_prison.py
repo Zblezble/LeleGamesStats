@@ -116,6 +116,8 @@ def test_perfect_scores_share_one_gif_and_keep_numeric_reactions():
     eraly = "Eraly #700 · I travelled to 1709 AD\n▰▰▰▰▰▰▰▰▰▰ "
     ingest(ch, 1, "Alice", eraly + "699/700")
     assert ch.files == []
+    ingest(ch, 1, "Alice", "History in Order №214 · 6/6\nPlain #53 ✈️ 7,000 m\nTop 10% today")
+    assert ch.files == []
     ingest(ch, 1, "Alice", "www.maptap.gg November 15\nFinal score: 1000\n"
            + eraly + "700/700\nKrillion #137 🦐\n420")
     assert ch.files == ["perfect-score.gif", "meme-420.gif"]

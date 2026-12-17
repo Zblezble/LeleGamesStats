@@ -244,28 +244,17 @@ def is_ranked_result(game: str, solved: int, rank_score) -> bool:
     return game in GRADED_GAMES and rank_score < 10000
 
 
-# Native higher-is-better maxima: game -> (display kind, fixed maximum).
-# None uses the result's official denominator (for example, "12/12").
-# Chart axes and leaderboard tiebreaks do not define these rules.
-_NATIVE_MAX_RULES = {
-    "AtomixQuest": ("ratio", 20),
-    "Centumth": ("ratio", 490),
+# Curated difficult games whose native maximum earns the public GIF.
+# A known cap alone is not enough: easy perfect scores stay excluded.
+# Chart axes and leaderboard tiebreaks never define these fixed maxima.
+_PERFECT_SCORE_RULES = {
     "Eraly": ("ratio", 700),
-    "Farflung": ("ratio", None),
-    "History in Order": ("ratio", None),
-    "Krillion": ("points", 700),
+    "Farflung": ("ratio", 500),
     "Magnitudle": ("ratio", 500),
-    "Majority": ("ratio", None),
     "Maptap": ("points", 1000),
-    "Plain": ("metres", 10000),
-    "Songless": ("ratio", None),
-    "Songspot": ("ratio", None),
-    "Thursday Thirty": ("ratio", 30),
-    "Trivmount": ("ratio", None),
 }
 _RATIO_SCORE = re.compile(r"^\s*(\d[\d,]*)\s*/\s*(\d[\d,]*)")
 _POINTS_SCORE = re.compile(r"^\s*(\d[\d,]*)\s*pts\b", re.IGNORECASE)
-_METRES_SCORE = re.compile(r"^\s*(\d[\d,]*)\s*m\b", re.IGNORECASE)
 
 
 def _score_number(text: str) -> int:
@@ -273,13 +262,12 @@ def _score_number(text: str) -> int:
 
 
 def is_max_score(result: dict) -> bool:
-    """Return whether a parsed result is a genuine native-maximum score.
+    """Return whether a curated difficult game has its native-maximum score.
 
-    Only complete, higher-is-better scores with a real native cap qualify.
     The native display is authoritative: rank_score also contains leaderboard
     tiebreaks (rarity, crowd percentage, tries, points), which must not turn a
-    perfect primary score into a near miss or vice versa. Official result
-    denominators are used where a game's maximum varies by puzzle.
+    perfect primary score into a near miss or vice versa. Every eligible game
+    has a fixed native maximum, including Farflung's 500 km.
     """
     if not isinstance(result, dict):
         return False
@@ -290,7 +278,7 @@ def is_max_score(result: dict) -> bool:
     if not isinstance(game, str):
         return False
     # Parsed names are canonical; only the optional mode suffix is stripped.
-    rule = _NATIVE_MAX_RULES.get(game.split(" (", 1)[0])
+    rule = _PERFECT_SCORE_RULES.get(game.split(" (", 1)[0])
     if rule is None:
         return False
     display = result.get("display_score")
@@ -303,12 +291,11 @@ def is_max_score(result: dict) -> bool:
         if not match:
             return False
         score, maximum = _score_number(match.group(1)), _score_number(match.group(2))
-        if maximum <= 0 or (native_max is not None and maximum != native_max):
+        if maximum != native_max:
             return False
         return score == maximum
 
-    pattern = _POINTS_SCORE if kind == "points" else _METRES_SCORE
-    match = pattern.match(display)
+    match = _POINTS_SCORE.match(display)
     return bool(match and _score_number(match.group(1)) == native_max)
 
 
