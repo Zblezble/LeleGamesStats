@@ -5,6 +5,8 @@ import contextlib
 import io
 import os
 import sys
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ.setdefault("DISCORD_BOT_TOKEN", "test-token")
@@ -12,6 +14,7 @@ os.environ.setdefault("DISCORD_BOT_TOKEN", "test-token")
 import games
 import handlers
 import parsers
+import discord
 
 GIF_PAYLOAD = b"GIF89a" + bytes(range(64))
 
@@ -130,6 +133,21 @@ def test_cached_bytes_use_a_fresh_stream_on_each_send():
     assert [s["filename"] for s in channel.sent] == ["meme-69.gif", "meme-69.gif"]
 
 
+def test_missing_attach_permission_keeps_sentence_and_link():
+    class NoAttachments(Channel):
+        async def send(self, content=None, file=None):
+            if file is not None:
+                raise discord.Forbidden(SimpleNamespace(status=403, reason="Forbidden"),
+                                        "Missing permissions")
+            return await super().send(content=content)
+
+    channel = NoAttachments()
+    url = handlers._JAIL_GIF
+    with patch.object(handlers, "_meme_gif", return_value=GIF_PAYLOAD):
+        asyncio.run(handlers._post_gif(channel, "Jail for today.", url, "jail.gif"))
+    assert [s["content"] for s in channel.sent] == [f"Jail for today.\n{url}"]
+
+
 def test_roughly_finer_rank_still_triggers_integral_base_score():
     # Grid mean = 69%, native best = 37%: rank_score becomes -69.0037, but the
     # coarse base key stays integral so the curated 69 gif still triggers.
@@ -155,5 +173,6 @@ if __name__ == "__main__":
     test_post_sends_gif_attachment_with_original_caption()
     test_fallback_to_direct_link_on_download_or_validation_failure()
     test_cached_bytes_use_a_fresh_stream_on_each_send()
+    test_missing_attach_permission_keeps_sentence_and_link()
     test_roughly_finer_rank_still_triggers_integral_base_score()
     print("All meme gif tests passed.")

@@ -22,6 +22,7 @@ flowchart LR
 - Renders compact Unicode charts for recent performance and adds a trend indicator based on historical percentiles.
 - Provides an ephemeral daily checklist, alphabetized game catalog, CSV export, and self-serve or moderator corrections.
 - Can optionally apply a first-attempt “prison” penalty in selected games; this affects daily points only, not the stored result.
+- Posts a clapping GIF for hitting a score-based game's maximum, such as 1,000 points in Maptap or 700 in Eraly. The prison announcement includes a jail GIF once per player per day.
 
 ## Quick start
 

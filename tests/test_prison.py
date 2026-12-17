@@ -4,6 +4,7 @@ import asyncio
 import os
 import sys
 import tempfile
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ.setdefault("DISCORD_BOT_TOKEN", "test-token")
@@ -27,8 +28,11 @@ class MessageStub:
 class Channel:
     def __init__(self):
         self.id, self.sent = 42, []
-    async def send(self, content=None, embed=None):
+        self.files = []
+    async def send(self, content=None, embed=None, file=None):
         self.sent.append(embed or content)
+        if file:
+            self.files.append(file.filename)
         return MessageStub(len(self.sent))
     async def fetch_message(self, mid):
         return MessageStub(mid)
@@ -49,7 +53,8 @@ class Message:
 
 def ingest(channel, uid, name, text):
     event = main.bot.extra_events["on_message"][0]
-    asyncio.run(event(Message(uid, name, text, channel)))
+    with patch.object(handlers, "_meme_gif", return_value=b"GIF89a"):
+        asyncio.run(event(Message(uid, name, text, channel)))
 
 
 def fresh_db():
@@ -78,21 +83,11 @@ def test_prison_dedupes_daily_sentence():
     fresh_db()
     config.PRISON_ENABLED = True
     ch = Channel()
-    original_comment = handlers._prison_comment
-    calls = []
-    def counted_comment(*args, **kwargs):
-        result = original_comment(*args, **kwargs)
-        calls.append((args, result))
-        return result
-    handlers._prison_comment = counted_comment
-    text = "Animal #1190\nI figured it out in 1 guesses!"
-    try:
-        ingest(ch, 1, "Lucky", text)
-        ingest(ch, 1, "Lucky", text)
-    finally:
-        handlers._prison_comment = original_comment
-    print('prison comment calls:', calls)
-    assert len(calls) == 1, "only one courthouse announcement per player per day"
+    text = "Animal #1190\nI figured it out in 1 guess!"
+    ingest(ch, 1, "Lucky", text)
+    ingest(ch, 1, "Lucky", text)
+    assert ch.sent.count(handlers._prison_comment(config.today_str(), "Lucky", "Metazooa")) == 1
+    assert ch.files == ["jail.gif"]
     assert db.is_jailed(config.today_str(), 1)
 
 
@@ -102,6 +97,7 @@ def test_prison_no_actual_first_try():
     ch = Channel()
     ingest(ch, 1, "Safe", "Animal #1190\nI figured it out in 2 guesses!")
     assert db.jailed_users(config.today_str()) == {}
+    assert ch.files == []
 
 
 def test_prison_disabled_is_noop():
@@ -111,6 +107,19 @@ def test_prison_disabled_is_noop():
     ingest(ch, 1, "Lucky", "Animal #1190\nI figured it out in 1 guesses!")
     assert db.jailed_users(config.today_str()) == {}
     assert not any("jail" in m for m in ch.sent if isinstance(m, str))
+    assert ch.files == []
+
+
+def test_perfect_scores_share_one_gif_and_keep_numeric_reactions():
+    fresh_db()
+    ch = Channel()
+    eraly = "Eraly #700 · I travelled to 1709 AD\n▰▰▰▰▰▰▰▰▰▰ "
+    ingest(ch, 1, "Alice", eraly + "699/700")
+    assert ch.files == []
+    ingest(ch, 1, "Alice", "www.maptap.gg November 15\nFinal score: 1000\n"
+           + eraly + "700/700\nKrillion #137 🦐\n420")
+    assert ch.files == ["perfect-score.gif", "meme-420.gif"]
+    assert "Alice · Perfect score! Maptap, Eraly" in ch.sent
 
 
 def test_prison_first_try_rules():
@@ -130,4 +139,5 @@ if __name__ == "__main__":
     test_prison_no_actual_first_try()
     test_prison_disabled_is_noop()
     test_prison_first_try_rules()
+    test_perfect_scores_share_one_gif_and_keep_numeric_reactions()
     print("All prison tests passed.")

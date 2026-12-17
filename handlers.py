@@ -17,6 +17,8 @@ import parsers
 _GIF_TIMEOUT_SECONDS = 10
 _GIF_MAX_BYTES = 5 * 1024 * 1024
 _MEME_GIF_CACHE: dict[str, bytes] = {}
+_MAX_SCORE_GIF = "https://media1.tenor.com/m/ePTTWhc092kAAAAC/good-job.gif"
+_JAIL_GIF = "https://media1.tenor.com/m/R5xF7ivPCGoAAAAC/jail-no.gif"
 
 
 def _meme_numbers(parsed_games: list[dict]) -> list[int]:
@@ -71,17 +73,24 @@ async def _meme_gif(url: str) -> bytes | None:
     return payload
 
 
+async def _post_gif(channel, caption: str, url: str, filename: str):
+    """Keep the caption and a usable link even if attachment delivery fails."""
+    gif_bytes = await _meme_gif(url)
+    if gif_bytes is not None:
+        try:
+            await channel.send(caption, file=discord.File(io.BytesIO(gif_bytes), filename=filename))
+            return
+        except discord.HTTPException as e:
+            print(f"Warning: could not attach {filename}: {e}")
+    try:
+        await channel.send(f"{caption}\n{url}")
+    except discord.HTTPException as e:
+        print(f"Warning: could not post link for {filename}: {e}")
+
+
 async def _post_meme(channel, special: int, user_name: str, effect: dict):
-    """Post the curated GIF as an attachment; use the old link only as fallback."""
     caption = f"{user_name} · {special} · {effect['caption']}"
-    gif_bytes = await _meme_gif(effect["url"])
-    if gif_bytes is None:
-        await channel.send(f"{caption}\n{effect['url']}")
-        return
-    await channel.send(
-        caption,
-        file=discord.File(io.BytesIO(gif_bytes), filename=f"meme-{special}.gif"),
-    )
+    await _post_gif(channel, caption, effect["url"], f"meme-{special}.gif")
 
 
 def _prison_comment(board_date: str, user_name: str, game: str) -> str:
@@ -332,18 +341,18 @@ def register(bot):
         asyncio.create_task(_self_destruct(ack, 12))
 
         if jail_game:
-            # Public and persistent, like Monopoly. Lucky first try unlike ranking exonerations.
-            await message.channel.send(_prison_comment(board_date, user_name, jail_game))
+            await _post_gif(message.channel, _prison_comment(board_date, user_name, jail_game),
+                            _JAIL_GIF, "jail.gif")
+
+        perfect_games = dict.fromkeys(g["game"] for g in parsed_games if games.is_max_score(g))
+        if perfect_games:
+            caption = f"{user_name} · Perfect score! {', '.join(perfect_games)}"
+            await _post_gif(message.channel, caption, _MAX_SCORE_GIF, "perfect-score.gif")
 
         # Easter egg for exact virtual scores. Public, doesn't replace the acknowledgement.
         for special in _meme_numbers(parsed_games):
             effect = games.MEME_SCORES[special]
-            try:
-                # Upload curated bytes so Discord renders the GIF instead of a generic
-                # external-link card; _post_meme falls back to the direct URL on failure.
-                await _post_meme(message.channel, special, user_name, effect)
-            except discord.HTTPException as e:
-                print(f"Warning: failed to post gif for {special}: {e}")
+            await _post_meme(message.channel, special, user_name, effect)
 
     bot.add_listener(on_ready, "on_ready")
     bot.add_listener(on_message, "on_message")
