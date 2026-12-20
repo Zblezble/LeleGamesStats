@@ -75,7 +75,7 @@ def compute_daily_points(board_date: str):
     # Jailed players may still rank per game, but their daily total is exactly zero.
     jailed = db.jailed_users(board_date) if config.PRISON_ENABLED else {}
     for uid, uname in jailed.items():
-        mvp_points[uid] = 0.0
+        mvp_points[uid] = 0
         names[uid] = uname
 
     for (game, _pid), entries in grouped.items():
@@ -199,7 +199,6 @@ def build_daily_embed(board_date: str, layout: str = "grid") -> discord.Embed:
 
 # The historical percentile engine owns difficulty computation. This module only
 # renders its results and never re-derives a local normalized difficulty scale.
-_DIFFICULTY_NOTE = "Higher percentile = easier than usual for the group."
 _CLOSING_FIELD_NAME = "Closing remark"
 
 
@@ -366,7 +365,6 @@ def _daily_difficulty_text(results: list[dict], board_date: str) -> str | None:
             label(hardest), hardest["percentile"], int(hardest.get("players", 0)),
             "player", native_median(hardest),
         ),
-        _DIFFICULTY_NOTE,
     ])
 
 
@@ -390,7 +388,6 @@ def _weekly_difficulty_text(results: list[dict]) -> str | None:
         "Hardest: " + _difficulty_line(
             label(hardest), hardest["percentile"], int(hardest["instances"]), "puzzle"
         ),
-        _DIFFICULTY_NOTE,
     ])
 
 
@@ -690,7 +687,7 @@ def build_weekly_embed(days: int = 7) -> discord.Embed | None:
         daily_points, daily_names = compute_daily_points(date_text)
         for uid, points in daily_points.items():
             if points:
-                totals[uid] = totals.get(uid, 0.0) + points
+                totals[uid] = totals.get(uid, 0) + points
                 names[uid] = daily_names[uid]
 
     counters = {uid for entries in grouped.values() for uid, *_ in entries}

@@ -123,14 +123,14 @@ def test_standings_lines_count_distinct_results_and_handle_zero_games():
     grouped[("Wordle", "#dnf")] = [(2, "Attempted", 0, 999.0, "DNF", None)]
 
     lines = embeds._wrap_standings_lines(
-        [(1, 42), (2, 3), (3, 0.0)],
+        [(1, 42), (2, 3), (3, 0)],
         {1: "Pan Security Evangelist", 2: "Attempted", 3: "Missing"},
         grouped,
     )
     assert lines == [
         "Pan Security Evangelist `42` pts · `15` games · `2.8` pts/game",
         "Attempted `3` pts · `1` game · `3.0` pts/game",
-        "Missing `0.0` pts · `0` games · `0.0` pts/game",
+        "Missing `0` pts · `0` games · `0.0` pts/game",
     ]
 
 
@@ -276,7 +276,7 @@ def test_zero_point_player_in_a_real_contest_shows_zero_average():
         assert embed is not None
         assert field(embed, "Final standings") == (
             "Bob `2` pts · `1` game · `2.0` pts/game\n"
-            "Alice `0.0` pts · `1` game · `0.0` pts/game"
+            "Alice `0` pts · `1` game · `0.0` pts/game"
         )
     finally:
         cleanup(old_path, old_prison, path)
@@ -323,8 +323,7 @@ def test_daily_difficulty_uses_ordered_historical_percentiles_and_players():
         verdict = field(embed, "Historical difficulty")
         assert verdict == (
             "Easiest: **Worldle** · `78th` percentile · `3` players\n"
-            "Hardest: **Redactle** · `24th` percentile · `5` players\n"
-            + embeds._DIFFICULTY_NOTE
+            "Hardest: **Redactle** · `24th` percentile · `5` players"
         ), verdict
         assert "%" not in verdict
         assert "normalized" not in verdict
@@ -357,8 +356,7 @@ def test_daily_difficulty_shows_native_median_from_display_scores():
         assert embed is not None
         assert field(embed, "Historical difficulty") == (
             "Easiest: **Wordle** · `80th` percentile · median `3/6` · `2` players\n"
-            "Hardest: **Tradle** · `40th` percentile · `2` players\n"
-            + embeds._DIFFICULTY_NOTE
+            "Hardest: **Tradle** · `40th` percentile · `2` players"
         ), field(embed, "Historical difficulty")
     finally:
         embeds.difficulty.analyze_day = original_day
@@ -441,8 +439,7 @@ def test_daily_difficulty_disambiguates_repeated_same_game_puzzles():
         assert embed is not None
         assert field(embed, "Historical difficulty") == (
             "Easiest: **Redactle #2** · `80th` percentile · `2` players\n"
-            "Hardest: **Wordle** · `60th` percentile · `3` players\n"
-            + embeds._DIFFICULTY_NOTE
+            "Hardest: **Wordle** · `60th` percentile · `3` players"
         )
     finally:
         embeds.difficulty.analyze_day = original_day
@@ -521,8 +518,7 @@ def test_weekly_difficulty_uses_instances_and_delegates_days():
         verdict = field(embed, "Historical difficulty")
         assert verdict == (
             "Easiest: **Chessle (hard)** · `71st` percentile · `3` puzzles\n"
-            "Hardest: **Worldle** · `33rd` percentile · `2` puzzles\n"
-            + embeds._DIFFICULTY_NOTE
+            "Hardest: **Worldle** · `33rd` percentile · `2` puzzles"
         ), verdict
         assert "Globle" not in verdict
         assert "Tradle" not in verdict  # Only the two endpoints are rendered.
@@ -565,8 +561,7 @@ def test_daily_difficulty_deterministic_returned_tie_order():
         verdict = field(first, "Historical difficulty")
         assert verdict == (
             "Easiest: **Alpha** · `60th` percentile · `2` players\n"
-            "Hardest: **Gamma** · `50th` percentile · `2` players\n"
-            + embeds._DIFFICULTY_NOTE
+            "Hardest: **Gamma** · `50th` percentile · `2` players"
         ), verdict
         assert field(second, "Historical difficulty") == verdict
     finally:

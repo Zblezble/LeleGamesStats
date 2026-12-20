@@ -115,7 +115,7 @@ def test_weekly_sums_daily_podiums_without_phantom_competition():
         embed = embeds.build_weekly_embed(days=7)
         assert embed is not None
         weekly = next(f.value for f in embed.fields if f.name == "Weekly points")
-        assert weekly == "Alice `3.0` · Bob `2.0`", weekly
+        assert weekly == "Alice `3` · Bob `2`", weekly
     finally:
         config.today_str = old_today
         config.PRISON_ENABLED = old_prison
