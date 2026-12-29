@@ -129,6 +129,34 @@ class RotationGatingTests(unittest.TestCase):
         self.assertTrue(games.is_game_enabled("Wordle"))
         self.assertEqual([r["game"] for r in parse_all_games("Wordle 1958 3/6")], ["Wordle"])
 
+    def test_explicit_board_date_wins_over_the_current_clock(self):
+        # Regression: the ingest path must gate on the board date it already
+        # assigned, not re-read the clock (a midnight rollover could otherwise
+        # accept/reject a different rotation game than the one stored/checked).
+        config.ROTATION_GAMES = [
+            "Shrimply", "Shellennium", "Wormillion", "City2City",
+        ]
+        city_day = next(day for day in (f"2026-07-{d:02d}" for d in range(1, 9))
+                        if games.daily_rotation_game(day) == "City2City")
+        off_day = next(day for day in (f"2026-07-{d:02d}" for d in range(1, 9))
+                       if games.daily_rotation_game(day) != "City2City")
+        share = (
+            "City2City 79\nGuam to Athens\n🟥🟨🟥🟨🟩\n"
+            "24h 45m (fastest 20h 05m), 3 flights\n"
+            "Can you beat my time?\n"
+            "https://city2city.goldfishwatercooler.com/?s"
+        )
+        # Simulate the clock moving to the other rotation day after the
+        # handler captured board_date.
+        config.today_str = lambda: off_day
+        self.assertTrue(games.is_game_enabled("City2City", board_date=city_day))
+        self.assertFalse(games.is_game_enabled("City2City", board_date=off_day))
+        self.assertEqual(
+            [r["game"] for r in parse_all_games(share, board_date=city_day)],
+            ["City2City"],
+        )
+        self.assertEqual(parse_all_games(share, board_date=off_day), [])
+
 
 class RotationSurfacesTests(unittest.TestCase):
     def setUp(self):

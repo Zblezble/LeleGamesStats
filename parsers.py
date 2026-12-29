@@ -63,7 +63,13 @@ def _heat_tiebreak_rank(tries: int, heat_row: str | None, start: str, win: str) 
     return rank
 
 
-def parse_all_games(text: str) -> list[dict]:
+def parse_all_games(text: str, board_date: str | None = None) -> list[dict]:
+    """Parse every supported result in ``text``.
+
+    ``board_date`` is the day the caller will store the results under. Passing
+    it keeps rotation gating on that same day even if midnight passes while the
+    message is being handled; when omitted, the current board date is used.
+    """
     results = []
 
     # 1. METAZOOA (Animal #1190); stumped means the player ran out of guesses.
@@ -960,5 +966,6 @@ def parse_all_games(text: str) -> list[dict]:
         })
 
     if config.DISABLED_GAMES or config.DAILY_ROTATION_ENABLED:
-        results = [r for r in results if games.is_game_enabled(r["game"])]
+        results = [r for r in results
+                   if games.is_game_enabled(r["game"], board_date=board_date)]
     return results

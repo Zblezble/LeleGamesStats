@@ -123,18 +123,20 @@ def daily_rotation_game(board_date: str | None = None) -> str | None:
     return order[index]
 
 
-def is_game_enabled(game_name: str) -> bool:
-    """Whether ingest accepts this game today (same prefix rule as parsing).
+def is_game_enabled(game_name: str, board_date: str | None = None) -> bool:
+    """Whether ingest accepts this game on the given board date (default: today).
 
     Disabled games never parse. Rotation games parse only on their rotation
-    day; every other game is always accepted.
+    day; every other game is always accepted. Callers that already computed a
+    board date should pass it through so a midnight rollover cannot split the
+    ingest decision from the day the result is stored under.
     """
     if is_game_disabled(game_name):
         return False
     pool = rotation_pool() if config.DAILY_ROTATION_ENABLED else []
     if pool:
         base = _canonical_base((game_name or "").strip().casefold())
-        if base in pool and daily_rotation_game() != base:
+        if base in pool and daily_rotation_game(board_date) != base:
             return False
     return True
 

@@ -261,7 +261,7 @@ def register(bot):
         board_date = config.today_str()
         user_id = message.author.id
         user_name = message.author.display_name
-        parsed_games = parsers.parse_all_games(message.content)
+        parsed_games = parsers.parse_all_games(message.content, board_date=board_date)
 
         if not parsed_games:
             # Anything without a recognizable score is ordinary chat: leave it alone,

@@ -855,9 +855,11 @@ def build_missing_embed(user_id: int) -> discord.Embed:
     weekday = datetime.strptime(board_date, "%Y-%m-%d").weekday()
     rotated = daily_rotation_game(board_date)
     missing = [k for k in ACTIVE_GAME_META
-               if k not in played and game_available_on(k, weekday) and is_game_enabled(k)]
+               if k not in played and game_available_on(k, weekday)
+               and is_game_enabled(k, board_date=board_date)]
     available_today = sum(1 for k in ACTIVE_GAME_META
-                          if game_available_on(k, weekday) and is_game_enabled(k))
+                          if game_available_on(k, weekday)
+                          and is_game_enabled(k, board_date=board_date))
 
     def rotation_note(name: str) -> str:
         return " · 🎲 daily rotation" if name == rotated else ""
