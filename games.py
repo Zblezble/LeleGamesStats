@@ -15,6 +15,7 @@ GAME_META = {
     "Globle": {"icon": "🌎", "desc": "hot/cold country guessing", "url": "https://globle-game.com"},
     "Travle": {"icon": "✈️", "desc": "connect two countries across borders", "url": "https://travle.earth/"},
     "Metazooa": {"icon": "🐾", "desc": "guess the animal from its taxonomy", "url": "https://metazooa.com"},
+    "Metaflora": {"icon": "🌿", "desc": "guess the plant from its taxonomy", "url": "https://flora.metazooa.com"},
     "Redactle": {"icon": "████", "desc": "unredact the hidden Wikipedia article", "url": "https://redactle.net"},
     "Songless": {"icon": "🎵", "desc": "guess songs from short clips, per genre", "url": "https://lessgames.com/songless"},
     "Centumth": {"icon": "💯", "desc": "100-question daily knowledge quiz", "url": "https://centumth.com"},
@@ -308,6 +309,11 @@ GUESS_CHART_GAMES = {
         "renderer": "scaled_guess", "default_max": 10, "max_attempts": 20,
         "unit": "guesses",
     },
+    # Metaflora shares Metazooa's 1-20 guess taxonomy mechanics.
+    "Metaflora": {
+        "renderer": "scaled_guess", "default_max": 10, "max_attempts": 20,
+        "unit": "guesses",
+    },
 }
 
 
@@ -421,9 +427,10 @@ def is_max_score(result: dict) -> bool:
 # Playful public acknowledgements for exact integer results. Curated static links,
 # no external image API requested. URLs were validated to serve actual GIFs.
 # Curated set of comparable games for cross-game daily difficulty.
-# Open-ended guessing games (Redactle, Metazooa, Globle, Travle, Roughly) are
-# excluded because their native scores are not comparable to a 6-try puzzle:
-# 40 guesses is a perfectly normal Redactle, not the hardest game ever.
+# Open-ended guessing games (Redactle, Metazooa, Metaflora, Globle, Travle,
+# Roughly) are excluded because their native scores are not comparable to a
+# 6-try puzzle: 40 guesses is a perfectly normal Redactle, not the hardest
+# game ever.
 DIFFICULTY_GAMES = {
     "Wordle", "Worldle", "Flagle", "Regionle", "Mathle", "Trivmount", "Tradle", "Chessle", "History in Order",
     "Thursday Thirty", "Songless", "Songspot", "Centumth", "Majority", "Magnitudle",
@@ -433,7 +440,7 @@ DIFFICULTY_GAMES = {
 
 # First-guess games where hitting on attempt #1 triggers the optional prison mechanic.
 # Only native parsed scores from genuine posts are considered; /forfeit cannot enter.
-PRISON_GAMES = {"Globle", "Regionle", "Metazooa", "Redactle"}
+PRISON_GAMES = {"Globle", "Regionle", "Metazooa", "Metaflora", "Redactle"}
 
 
 def is_first_try(result: dict) -> bool:

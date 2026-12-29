@@ -126,7 +126,7 @@ def test_perfect_scores_share_one_gif_and_keep_numeric_reactions():
 
 def test_prison_first_try_rules():
     "First-try eligible games trigger; out-of-scope games cannot trigger."
-    for game in ("Globle", "Regionle", "Metazooa", "Redactle"):
+    for game in ("Globle", "Regionle", "Metazooa", "Metaflora", "Redactle"):
         assert games.is_first_try({"game": game, "solved": 1, "rank_score": 1.0}), game
     for game in ("Wordle", "Trivmount"):
         assert not games.is_first_try({"game": game, "solved": 1, "rank_score": 1.0}), game

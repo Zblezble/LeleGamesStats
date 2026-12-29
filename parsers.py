@@ -92,6 +92,27 @@ def parse_all_games(text: str, board_date: str | None = None) -> list[dict]:
             "extra_url": None
         })
 
+    # 1b. METAFLORA (Plant #1186); same taxonomy mechanics as Metazooa. Stumped
+    # means the player ran out of guesses; solved runs use 1-20 guesses.
+    for m in re.finditer(
+        r"Plant #(\d+).*?\n(?:I figured it out in (\d+) guess(?:es)?!"
+        r"|I gave up[^\n]*|I was stumped[^\n]*)",
+        text, re.IGNORECASE
+    ):
+        pid, guesses = m.group(1), m.group(2)
+        solved = 1 if guesses else 0
+        g_val = int(guesses) if guesses else 999
+        results.append({
+            "game": "Metaflora",
+            "puzzle_id": f"#{pid}",
+            "solved": solved,
+            "rank_score": float(g_val),
+            "display_score": (
+                f"{g_val} {'guess' if g_val == 1 else 'guesses'}"
+            ) if solved else "DNF",
+            "extra_url": None
+        })
+
     # 2. CENTUMTH (Centumth Nov 2, 2026 - Topic ... Total: 217/490)
     for m in re.finditer(
         r"Centumth ([A-Za-z]+ \d+, \d{4}) - ([^\n]+)\n(?:[^\n]+\n)?Total:\s*(\d+)/490",

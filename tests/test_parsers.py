@@ -27,6 +27,16 @@ METAZOOA_ONE_GUESS_SHARE = (
     ":green_square:\n"
     ":fire: 1 | Avg. Guesses: 9.3"
 )
+# User-supplied real Metaflora share; the grid is presentation-only.
+METAFLORA_SHARE = (
+    "🌿 Plant #1186 🌿\n"
+    "I figured it out in 19 guesses!\n"
+    "🟫🟧🟧🟫🟧🟧🟧🟧🟨🟩🟩🟩🟩🟩🟩🟨🟨🟧🟩\n"
+    "🔥 1 | Avg. Guesses: 19\n"
+    "    \n"
+    "https://flora.metazooa.com\n"
+    "#metaflora"
+)
 MAPTAP_ZERO_SHARE = (
     "www.maptap.gg December 3\r\n\r\n"
     "100🎓 92🎉 100🎯 88🌟 95👏\r\n"
@@ -158,6 +168,22 @@ CASES = [
      "🟧🟧🟥🟧🟧🟧🟨🟥🟨🟨🟨🟨🟨🟨🟨🟨🟨🟨🟥🟥\n"
      "🔥 0 | Avg. Guesses: 5.8\n\nhttps://metazooa.com/\n#metazooa",
      [("Metazooa", "#1202", 0, "DNF")]),
+
+    # --- Metaflora ---
+    ("metaflora solved",
+     METAFLORA_SHARE,
+     [("Metaflora", "#1186", 1, "19 guesses")]),
+    ("metaflora singular guess",
+     METAFLORA_SHARE.replace("19 guesses", "1 guess"),
+     [("Metaflora", "#1186", 1, "1 guess")]),
+    ("metaflora gave up",
+     "🌿 Plant #1186 🌿\nI gave up after 12 guesses.",
+     [("Metaflora", "#1186", 0, "DNF")]),
+    ("metaflora stumped",
+     METAFLORA_SHARE.replace(
+         "I figured it out in 19 guesses!", "I was stumped by today's game!"
+     ),
+     [("Metaflora", "#1186", 0, "DNF")]),
 
     # --- Centumth ---
     ("centumth",
@@ -805,6 +831,20 @@ RANK_CASES = [
     ("metazooa singular guess keeps native rank",
      METAZOOA_ONE_GUESS_SHARE,
      [("Metazooa", "#1234", 1, 1.0, "1 guess")]),
+    ("metaflora solved ranks by integer guesses",
+     METAFLORA_SHARE,
+     [("Metaflora", "#1186", 1, 19.0, "19 guesses")]),
+    ("metaflora singular guess keeps native rank",
+     METAFLORA_SHARE.replace("19 guesses", "1 guess"),
+     [("Metaflora", "#1186", 1, 1.0, "1 guess")]),
+    ("metaflora gave up is unsolved DNF",
+     "🌿 Plant #1186 🌿\nI gave up after 12 guesses.",
+     [("Metaflora", "#1186", 0, 999.0, "DNF")]),
+    ("metaflora stumped is unsolved DNF",
+     METAFLORA_SHARE.replace(
+         "I figured it out in 19 guesses!", "I was stumped by today's game!"
+     ),
+     [("Metaflora", "#1186", 0, 999.0, "DNF")]),
     ("plain ranks higher altitude first",
      "Plain #47 ✈️ 5,583 m\n🎯🟨🟥🎯🟩🟥🟧\nTop 9% today",
      [("Plain", "#47", 1, -5583.0009, "5,583 m (Top 9%)")]),

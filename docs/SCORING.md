@@ -41,6 +41,7 @@ In the table below, **lower rank_score wins**. The table describes the stored le
 | Game | rank_score assignment | Notes |
 |---|---|---|
 | **Metazooa** | `guesses` | The number of guesses is the main score. DNF is 999. |
+| **Metaflora** | `guesses` | The number of guesses is the main score. DNF is 999. |
 | **AtomixQuest** | `-stars` | The final total is the sum of four 5-star rounds; higher is better. The optional percentile and streak are presentation-only. All four rounds must be played for a solved day, but valid partial totals still compete through the graded exception. A `0/20` share is ignored because no round was played. |
 | **Centumth** | `-points` | More points is better. Displayed as points / 490. |
 | **Redactle** | `guesses + (10 × arrow hints) + (100 × chat hints) + 0.000001 × seconds` | Up-arrow hints 👆 cost 10 guesses each. Chat hints 💬 cost 100 each. Time is only a tiny tiebreak. DNF uses `10000 + guesses`. |
@@ -156,6 +157,6 @@ Difficulty is calculated on demand from the canonical stored attempt for each `(
 
 ## Optional prison mode
 
-Set `PRISON_ENABLED=1` to enable it. Currently, eligible games are **Globle, Regionle, Metazooa, and Redactle** (not Flagle or Travle). A first-attempt win on those games confiscates the player’s daily points, but preserves the actual game result and placement. The sentence is announced once per player per day, and resets with the next day.
+Set `PRISON_ENABLED=1` to enable it. Currently, eligible games are **Globle, Regionle, Metazooa, Metaflora, and Redactle** (not Flagle or Travle). A first-attempt win on those games confiscates the player’s daily points, but preserves the actual game result and placement. The sentence is announced once per player per day, and resets with the next day.
 
 For visibility and transparency, `/stats` includes **lifetime prison days**. Daily and weekly wraps also show jailed players for that period when there are offenders.

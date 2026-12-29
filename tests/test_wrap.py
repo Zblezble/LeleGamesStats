@@ -396,6 +396,18 @@ def test_metazooa_native_median_accepts_singular_and_legacy_plural():
     ) == "2 guesses"
 
 
+def test_metaflora_native_median_uses_native_guess_counts():
+    def entry(display):
+        return (0, "", 1, 0.0, display, None)
+
+    assert embeds._native_median(
+        "Metaflora", [entry("19 guesses"), entry("1 guess"), entry("1 guesses")]
+    ) == "1 guess"
+    assert embeds._native_median(
+        "Metaflora", [entry("19 guesses"), entry("20 guesses")]
+    ) == "19.5 guesses"
+
+
 def test_poopguessr_native_median_uses_six_guess_scores():
     def entry(display):
         return (0, "", 1, 0.0, display, None)
@@ -883,6 +895,7 @@ if __name__ == "__main__":
     test_daily_difficulty_shows_native_median_from_display_scores()
     test_physicsle_native_median_uses_five_clue_scores()
     test_fermi_native_median_uses_final_multipliers()
+    test_metaflora_native_median_uses_native_guess_counts()
     test_poopguessr_native_median_uses_six_guess_scores()
     test_atomixquest_native_median_preserves_star_units()
     test_daily_difficulty_disambiguates_repeated_same_game_puzzles()

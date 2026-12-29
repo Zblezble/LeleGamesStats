@@ -362,8 +362,8 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Globle", "#2", 1, 5.0, "5 guesses")
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
-            # Discord caps autocomplete at 25 choices; with 37 chartable games
-            # the alphabetically last twelve appear once a prefix is typed.
+            # Discord caps autocomplete at 25 choices; with 38 chartable games
+            # the alphabetically last thirteen appear once a prefix is typed.
             self.assertEqual(len(values), 25)
             self.assertNotIn("Worldle", values)
             self.assertNotIn("Wordle", values)
@@ -386,10 +386,12 @@ class AttemptModelTests(unittest.TestCase):
             self.assertIn("Magnitudle", values)
             self.assertIn("Maptap", values)
             self.assertIn("Globle", values)
+            self.assertIn("Metaflora", values)
             self.assertIn("Metazooa", values)
             self.assertIn("Redactle", values)
+            self.assertIn("Regionle", values)
             self.assertNotIn("Songless", values)
-            self.assertIn("Roughly (Where from)", values)
+            self.assertNotIn("Roughly (Where from)", values)
             self.assertIn("Farflung", values)
             self.assertIn("Fermi", values)
             self.assertIn("Plain", values)
@@ -412,6 +414,12 @@ class AttemptModelTests(unittest.TestCase):
             self.assertEqual([c.value for c in prefixed], ["Cutle"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "atom"))
             self.assertEqual([c.value for c in prefixed], ["AtomixQuest"])
+            prefixed = asyncio.run(commands._chart_game_autocomplete(None, "meta"))
+            self.assertEqual([c.value for c in prefixed],
+                             ["Metaflora", "Metazooa"])
+            prefixed = asyncio.run(commands._chart_game_autocomplete(None, "rou"))
+            self.assertEqual([c.value for c in prefixed],
+                             ["Roughly (Where from)"])
         finally:
             cleanup(old_path, old_today, path)
 
@@ -441,12 +449,18 @@ class AttemptModelTests(unittest.TestCase):
                     "renderer": "scaled_guess", "default_max": 10,
                     "max_attempts": 20, "unit": "guesses",
                 },
+                "Metaflora": {
+                    "renderer": "scaled_guess", "default_max": 10,
+                    "max_attempts": 20, "unit": "guesses",
+                },
             },
         )
         self.assertEqual(games.guess_chart_family("Globle"), "Globle")
         self.assertEqual(games.guess_chart_family("Metazooa"), "Metazooa")
+        self.assertEqual(games.guess_chart_family("Metaflora"), "Metaflora")
         self.assertEqual(stats_charts.guess_chart_meta("Globle")["default_max"], 10)
         self.assertEqual(stats_charts.guess_chart_meta("Metazooa")["max_attempts"], 20)
+        self.assertEqual(stats_charts.guess_chart_meta("Metaflora")["max_attempts"], 20)
         self.assertIsNone(games.guess_chart_family("Travle"))
 
     def test_scaled_guess_chart_defaults_to_ten_and_scales_up(self):
@@ -583,6 +597,44 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Metazooa", "#1", 1, 1.0, "1 guess")
             add_score("2026-11-09", 1, "Alice", "Metazooa", "#2", 1, 1.0, "1 guesses")
             results = stats_charts.load_guesses(1, "Metazooa", day(8), day(9))
+            self.assertEqual(results, [solved(day(8), 1), solved(day(9), 1)])
+        finally:
+            cleanup(old_path, old_today, path)
+
+    def test_metaflora_rows_use_twenty_guess_limit(self):
+        old_path, old_today, path = fresh_db("2026-11-13")
+        try:
+            add_score("2026-11-08", 1, "Alice", "Metaflora", "#1186", 1, 19.0, "19 guesses")
+            add_score("2026-11-09", 1, "Alice", "Metaflora", "#1187", 1, 20.0, "20 guesses")
+            add_score("2026-11-10", 1, "Alice", "Metaflora", "#1188", 0, 999.0, "DNF")
+            add_score("2026-11-11", 1, "Alice", "Metaflora", "#1189", 1, 21.0, "21 guesses")
+            results = stats_charts.load_guesses(1, "Metaflora", day(8), day(11))
+            self.assertEqual(results, [
+                solved(day(8), 19),
+                solved(day(9), 20),
+                dnf(day(10)),
+                missing(day(11)),
+            ])
+            resolved, variants = stats_charts.resolve_chart_game(
+                1, "Metaflora", day(8), day(10))
+            self.assertEqual((resolved, variants), ("Metaflora", []))
+
+            chart = stats_charts.render_scaled_guess_chart(
+                results, 10, day(8), day(11), title="Metaflora", max_attempts=20,
+            )
+            self.assertIn("20 │   ▄ X", chart)
+            self.assertIn("19 │ ▄ ▄ │", chart)
+            self.assertIn("10 │ ▄ ▄", chart)
+            self.assertNotIn("21 │", chart)
+        finally:
+            cleanup(old_path, old_today, path)
+
+    def test_metaflora_singular_and_plural_one_guess_displays_are_chartable(self):
+        old_path, old_today, path = fresh_db("2026-11-09")
+        try:
+            add_score("2026-11-08", 1, "Alice", "Metaflora", "#1186", 1, 1.0, "1 guess")
+            add_score("2026-11-09", 1, "Alice", "Metaflora", "#1187", 1, 1.0, "1 guesses")
+            results = stats_charts.load_guesses(1, "Metaflora", day(8), day(9))
             self.assertEqual(results, [solved(day(8), 1), solved(day(9), 1)])
         finally:
             cleanup(old_path, old_today, path)

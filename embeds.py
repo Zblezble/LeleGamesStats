@@ -23,7 +23,7 @@ _ATTEMPT_MEDIAN_GAMES = {
     "Chessle", "Flagle", "Mathle", "Physicsle", "PoopGuessr", "Regionle",
     "Shellennium", "Shrimply", "Somebodle", "Tradle", "Wordle", "Worldle",
 }
-_GUESS_COUNT_MEDIAN_GAMES = {"Globle", "Metazooa", "Redactle"}
+_GUESS_COUNT_MEDIAN_GAMES = {"Globle", "Metazooa", "Metaflora", "Redactle"}
 _RATIO_DISPLAY = re.compile(r"^\s*(\d+|X)\s*/\s*([1-9]\d*)", re.IGNORECASE)
 _BALANCE_DISPLAY = re.compile(r"^\s*(\d{1,3})\s*:\s*(\d{1,3})\s*$")
 _GUESS_COUNT_DISPLAY = re.compile(
