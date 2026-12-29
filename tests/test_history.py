@@ -240,6 +240,54 @@ def test_kabloom_correct_count_and_timer_drive_graded_placement():
         cleanup(old_path, path)
 
 
+def test_cutle_ratio_distance_drives_graded_placement():
+    old_path, path = fresh_db()
+    old_prison = config.PRISON_ENABLED
+    config.PRISON_ENABLED = False
+    try:
+        board_date = "2026-12-29"
+        add_score(board_date, 1, "Alice", "Cutle", "#401", 1,
+                  -49.0, "49:51", timestamp="2026-12-29 09:00:00")
+        add_score(board_date, 2, "Bob", "Cutle", "#401", 1,
+                  -50.0, "50:50", timestamp="2026-12-29 10:00:00")
+        add_score(board_date, 3, "Cara", "Cutle", "#401", 0,
+                  -39.0, "61:39", timestamp="2026-12-29 11:00:00")
+
+        # The smaller ratio side is the native score. Orientation does not
+        # matter, and the non-winning 61:39 still competes as a graded result.
+        assert embeds.placement_of(board_date, "Cutle", "#401", 2) == "1/3"
+        assert embeds.placement_of(board_date, "Cutle", "#401", 1) == "2/3"
+        assert embeds.placement_of(board_date, "Cutle", "#401", 3) == "3/3"
+        points, names = embeds.compute_daily_points(board_date)
+        assert points == {2: 3, 1: 2, 3: 1}, points
+        assert set(names) == {1, 2, 3}, names
+
+        embed = embeds.build_daily_embed(board_date)
+        field = next(f for f in embed.fields if "Cutle" in (f.name or ""))
+        value = field.value or ""
+        assert value.index("50:50") < value.index("49:51") < value.index("61:39"), value
+
+        assert embeds._native_median("Cutle", [
+            (0, 0, 0, 0, "50:50"),
+            (0, 0, 0, 0, "49:51"),
+            (0, 0, 0, 0, "61:39"),
+        ]) == "49:51"
+        assert games.is_ranked_result("Cutle", 0, -39.0)
+        assert not games.is_ranked_result("Cutle", 0, 10000.0)
+        assert db.forfeit_entry(board_date, 4, "DNF", "Cutle") == ("#401", False)
+        with sqlite3.connect(config.DB_PATH) as conn:
+            row = conn.execute(
+                "SELECT solved, rank_score, display_score FROM scores"
+                " WHERE board_date = ? AND user_id = 4",
+                (board_date,),
+            ).fetchone()
+        assert row == (0, 10000.0, "DNF"), row
+        assert embeds.placement_of(board_date, "Cutle", "#401", 4) is None
+    finally:
+        config.PRISON_ENABLED = old_prison
+        cleanup(old_path, path)
+
+
 def _snapshot():
     with sqlite3.connect(config.DB_PATH) as conn:
         return conn.execute(

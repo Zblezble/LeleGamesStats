@@ -250,7 +250,7 @@ def forfeit_entry(board_date: str, user_id: int, user_name: str, game_key: str):
             (board_date, game, puzzle_id, user_id)
         ).fetchone() is not None
         # Graded games keep their DNF/forfeit sentinels above the competitive cutoff.
-        rank = 10000.0 if game_key in {"Trivmount", "History in Order", "Kabloom"} else 999.0
+        rank = 10000.0 if game_key in {"Trivmount", "History in Order", "Kabloom", "Cutle"} else 999.0
         c.execute("""
             INSERT INTO scores (board_date, user_id, user_name, game, puzzle_id, solved, rank_score, display_score)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)

@@ -62,6 +62,19 @@ def _rank(game, solved, rank_score, display_score):
             return (0, score) if score < 10000 else None
         if game in _RATIO_GAMES or game.startswith("Magnitudle"):
             return 0, score
+    # Cutle keeps its native A:B ratio. The smaller side is the 0–50 native
+    # score; equal ratios in either orientation are equivalent.
+    if game == "Cutle":
+        match = re.match(r"^(\d{1,3})\s*:\s*(\d{1,3})$", display)
+        if not match:
+            return None
+        left, right = int(match.group(1)), int(match.group(2))
+        native = min(left, right)
+        if left + right != 100 or score != -float(native):
+            return None
+        if solved == 0 and native >= 48:
+            return None  # Incomplete-but-winning must not contradict solved=0.
+        return 0, score
     # Travle's documented localized distance/hint progress is comparable.
     if game == "Travle" and score >= 500 and re.search(r"(?:away|pryč)", display, re.IGNORECASE):
         return 1, score

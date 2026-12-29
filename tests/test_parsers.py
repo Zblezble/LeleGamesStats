@@ -99,6 +99,19 @@ KABLOOM_ZERO = (
     "https://kabloom.io/b/67-0"
 )
 
+# Cutle's native score is the smaller side of the rounded ratio. The supplied
+# examples are a perfect 50:50 and a 61:39 miss.
+CUTLE_PERFECT = (
+    "Cutle #401: 🎉 50:50 🎉 (2026-12-29) - https://pfiffel.com/cutle"
+)
+CUTLE_MISS = (
+    "Cutle #401: 🟥 61:39 🟥 (2026-12-29) - https://pfiffel.com/cutle"
+)
+CUTLE_BEST_ARCHIVE = (
+    "Cutle #401 Best: 🎉 50:50 🎉 (2026-12-29) - "
+    "https://pfiffel.com/cutle/?d=2026-12-29"
+)
+
 # The user-supplied share that motivated the grid-first / best-round tiebreak.
 # Grid mean = (0.725 x 3 + 0.15 + 0.925) / 5 = 0.65, native best round = 95%.
 ROUGHLY_FULL_SHARE = (
@@ -275,6 +288,26 @@ CASES = [
     ("kabloom zero is a completed graded result",
       KABLOOM_ZERO,
       [("Kabloom", "#67", 0, "0/8 · 2:03")]),
+
+    # --- Cutle ---
+    ("cutle perfect target",
+      CUTLE_PERFECT,
+      [("Cutle", "#401", 1, "50:50")]),
+    ("cutle miss remains a completed graded result",
+      CUTLE_MISS,
+      [("Cutle", "#401", 0, "61:39")]),
+    ("cutle lower winning boundary",
+      CUTLE_PERFECT.replace("🎉 50:50 🎉", "✅ 48:52 ✅"),
+      [("Cutle", "#401", 1, "48:52")]),
+    ("cutle upper winning boundary is symmetric",
+      CUTLE_PERFECT.replace("🎉 50:50 🎉", "✅ 52:48 ✅"),
+      [("Cutle", "#401", 1, "52:48")]),
+    ("cutle just outside the winning band",
+      CUTLE_PERFECT.replace("🎉 50:50 🎉", "⬜ 47:53 ⬜"),
+      [("Cutle", "#401", 0, "47:53")]),
+    ("cutle best archive share",
+      CUTLE_BEST_ARCHIVE,
+      [("Cutle", "#401", 1, "50:50")]),
 
     # --- Thursday Thirty ---
     ("thursday thirty",
@@ -669,6 +702,16 @@ CASES = [
     ("banter about shellennium", "shellennium shell-shocked me", []),
     ("banter about wormillion", "wormillion was deep today", []),
     ("banter about kabloom", "kabloom was steep today", []),
+    ("banter about cutle", "cutle was a close shave today", []),
+    ("cutle rejects a ratio that does not total 100",
+      CUTLE_MISS.replace("61:39", "61:38"),
+      []),
+    ("cutle rejects mismatched result markers",
+      CUTLE_MISS.replace("39 🟥", "39 ✅"),
+      []),
+    ("cutle rejects a lookalike host",
+      CUTLE_PERFECT.replace("pfiffel.com", "pfiffel.example"),
+      []),
     ("banter about ponor", "ponor was deep today", []),
     ("banter about city2city", "city2city was brutal today", []),
     ("kabloom rejects another question total",
@@ -740,6 +783,18 @@ RANK_CASES = [
     ("kabloom zero remains a valid graded rank",
      KABLOOM_ZERO,
      [("Kabloom", "#67", 0, 123 * 0.000001, "0/8 · 2:03")]),
+    ("cutle perfect target is the best native score",
+     CUTLE_PERFECT,
+     [("Cutle", "#401", 1, -50.0, "50:50")]),
+    ("cutle miss ranks by the smaller ratio side",
+     CUTLE_MISS,
+     [("Cutle", "#401", 0, -39.0, "61:39")]),
+    ("cutle mirrored ratios tie",
+     CUTLE_MISS.replace("61:39", "39:61"),
+     [("Cutle", "#401", 0, -39.0, "39:61")]),
+    ("cutle winning boundary shares the native score",
+     CUTLE_PERFECT.replace("🎉 50:50 🎉", "✅ 48:52 ✅"),
+     [("Cutle", "#401", 1, -48.0, "48:52")]),
     ("eraly ranks final score higher-is-better",
      "Eraly #46 · I travelled to 1709 AD▰▰▰▰▰▱▱▱▱▱ 355/700\n"
      "🟦🟩🟧🟩🟩🟧🟧",

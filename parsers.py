@@ -475,6 +475,37 @@ def parse_all_games(text: str, board_date: str | None = None) -> list[dict]:
             "extra_url": None
         })
 
+    # 13c. CUTLE (Cutle #401: 🎉 50:50 🎉 (2026-12-29) - https://pfiffel.com/cutle)
+    # The native score is the smaller side of the rounded ratio, so 50:50 is
+    # best and 49:51 / 51:49 are equivalent. The site counts 48:52 through
+    # 52:48 as wins; every valid ratio still competes as a graded result.
+    # Archive shares may carry " Best" and a ?d=YYYY-MM-DD URL. The date and
+    # emoji are presentation; the ratio must still be two whole percentages
+    # that sum to 100.
+    cutle_line = re.compile(
+        r"^[ \t]*Cutle[ \t]+#(\d+)(?:[ \t]+Best)?:[ \t]*"
+        r"(\S+)[ \t]+(\d{1,3})[ \t]*:[ \t]*(\d{1,3})[ \t]+(\S+)[ \t]*"
+        r"\(\d{4}-\d{2}-\d{2}\)[ \t]*-[ \t]*"
+        r"https?://(?:www\.)?pfiffel\.com/cutle"
+        r"(?:/\?d=\d{4}-\d{2}-\d{2})?/?[ \t]*$",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    for m in cutle_line.finditer(text):
+        pid, left_mark, left, right, right_mark = (
+            m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), m.group(5)
+        )
+        if left_mark != right_mark or left + right != 100:
+            continue
+        score = min(left, right)
+        results.append({
+            "game": "Cutle",
+            "puzzle_id": f"#{pid}",
+            "solved": 1 if score >= 48 else 0,
+            "rank_score": -float(score),
+            "display_score": f"{left}:{right}",
+            "extra_url": None
+        })
+
     # 14. THURSDAY THIRTY (I just completed Thursday Thirty Week 33!🧠 22/30 (73%))
     # teuteuf weekly quiz; ratio scored, replayable any day (scheduled on Thursdays in /missing).
     # The 🧠 marker may be absent, and whitespace/newlines are allowed between

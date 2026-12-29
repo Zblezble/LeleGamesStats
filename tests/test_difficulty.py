@@ -101,6 +101,12 @@ class DifficultyTests(unittest.TestCase):
         self.assertEqual(
             difficulty._rank("Kabloom", 0, -6 + 62 * 0.000001, "6/8 · 1:02"),
             (0, -6 + 62 * 0.000001))
+        self.assertEqual(
+            difficulty._rank("Cutle", 1, -50, "50:50"), (0, -50.0))
+        self.assertEqual(
+            difficulty._rank("Cutle", 0, -39, "61:39"), (0, -39.0))
+        self.assertIsNone(difficulty._rank("Cutle", 0, -48, "48:52"))
+        self.assertIsNone(difficulty._rank("Cutle", 0, -38, "61:38"))
         self.assertEqual(difficulty._rank("Wordle", 0, 999, "X/6"), (1, 0.0))
 
     def test_invalid_attempts_are_excluded(self):

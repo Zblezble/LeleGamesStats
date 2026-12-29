@@ -18,12 +18,14 @@ _RATIO_MEDIAN_GAMES = {
     "AtomixQuest", "Centumth", "History in Order", "Kabloom", "Magnitudle",
     "Majority", "Songless", "Songspot", "Thursday Thirty", "Trivmount",
 }
+_BALANCE_MEDIAN_GAMES = {"Cutle"}
 _ATTEMPT_MEDIAN_GAMES = {
     "Chessle", "Flagle", "Mathle", "Physicsle", "PoopGuessr", "Regionle",
     "Shellennium", "Shrimply", "Somebodle", "Tradle", "Wordle", "Worldle",
 }
 _GUESS_COUNT_MEDIAN_GAMES = {"Globle", "Metazooa", "Redactle"}
 _RATIO_DISPLAY = re.compile(r"^\s*(\d+|X)\s*/\s*([1-9]\d*)", re.IGNORECASE)
+_BALANCE_DISPLAY = re.compile(r"^\s*(\d{1,3})\s*:\s*(\d{1,3})\s*$")
 _GUESS_COUNT_DISPLAY = re.compile(
     r"(\d+)\s*(?:guess(?:es)?|g)\b", re.IGNORECASE
 )
@@ -227,6 +229,20 @@ def _native_median(game: str, entries: list[tuple]) -> str | None:
     """
     base_game = game.split(" (", 1)[0]
     displays = [(entry[4] or "").strip() for entry in entries]
+    if base_game in _BALANCE_MEDIAN_GAMES:
+        scores = []
+        for display in displays:
+            match = _BALANCE_DISPLAY.match(display)
+            if not match:
+                continue
+            left, right = int(match.group(1)), int(match.group(2))
+            if left + right == 100:
+                scores.append(min(left, right))
+        if not scores:
+            return None
+        median = _median(scores)
+        return f"{_format_native_number(median)}:{_format_native_number(100 - median)}"
+
     if base_game in _RATIO_MEDIAN_GAMES:
         denominators = set()
         numerators = []

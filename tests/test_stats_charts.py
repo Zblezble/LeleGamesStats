@@ -362,8 +362,8 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Globle", "#2", 1, 5.0, "5 guesses")
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
-            # Discord caps autocomplete at 25 choices; with 36 chartable games
-            # the alphabetically last eleven appear once a prefix is typed.
+            # Discord caps autocomplete at 25 choices; with 37 chartable games
+            # the alphabetically last twelve appear once a prefix is typed.
             self.assertEqual(len(values), 25)
             self.assertNotIn("Worldle", values)
             self.assertNotIn("Wordle", values)
@@ -375,8 +375,9 @@ class AttemptModelTests(unittest.TestCase):
             self.assertNotIn("Songspot", values)
             self.assertNotIn("Songless", values)
             self.assertNotIn("Shrimply", values)
-            self.assertIn("Shellennium", values)
+            self.assertNotIn("Shellennium", values)
             self.assertIn("Kabloom", values)
+            self.assertIn("Cutle", values)
             self.assertIn("City2City", values)
             self.assertIn("AtomixQuest", values)
             self.assertIn("Physicsle", values)
@@ -407,6 +408,8 @@ class AttemptModelTests(unittest.TestCase):
             self.assertEqual([c.value for c in prefixed], ["Ponor"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "kab"))
             self.assertEqual([c.value for c in prefixed], ["Kabloom"])
+            prefixed = asyncio.run(commands._chart_game_autocomplete(None, "cut"))
+            self.assertEqual([c.value for c in prefixed], ["Cutle"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "atom"))
             self.assertEqual([c.value for c in prefixed], ["AtomixQuest"])
         finally:
@@ -601,6 +604,7 @@ class AttemptModelTests(unittest.TestCase):
             "Roughly (Where from)": "scaled_score",
             "Farflung": "scaled_score",
             "Kabloom": "fixed_score",
+            "Cutle": "fixed_score",
             "Krillion": "scaled_score",
             "Ponor": "scaled_score",
             "Eraly": "scaled_score",
@@ -653,6 +657,13 @@ class AttemptModelTests(unittest.TestCase):
         self.assertEqual(stats_charts.score_chart_meta("Kabloom")["unit"], "correct")
         self.assertTrue(
             stats_charts.score_chart_meta("Kabloom").get("zero_axis"))
+        self.assertEqual(
+            stats_charts.score_chart_meta("Cutle")["max_score"], 50)
+        self.assertEqual(stats_charts.score_chart_meta("Cutle")["unit"], "balance")
+        self.assertEqual(
+            stats_charts.score_chart_meta("Cutle")["score_mode"], "balanced_ratio")
+        self.assertTrue(
+            stats_charts.score_chart_meta("Cutle").get("zero_axis"))
         self.assertEqual(
             stats_charts.score_chart_meta("Ponor")["max_score"], 700)
         self.assertEqual(stats_charts.score_chart_meta("Ponor")["unit"], "b")
@@ -786,6 +797,29 @@ class AttemptModelTests(unittest.TestCase):
         self.assertEqual(
             stats_charts.summarize_fixed_scores(results, 8),
             "Played: 2/3 days\nAvg: 4.0/8\nBest: 8/8\nPerfect: 1",
+        )
+
+    def test_cutle_fixed_score_chart_uses_smaller_ratio_side(self):
+        results = [
+            scored(day(9), 50, 50),
+            scored(day(10), 39, 50),
+            score_missing(day(11)),
+        ]
+        chart = stats_charts.render_fixed_score_chart(
+            results, 50, day(9), day(11), title="Cutle", unit="balance",
+            zero_axis=True,
+        )
+        lines = chart.splitlines()
+        self.assertEqual(lines[0], "CUTLE · 2026-11-09 to 2026-11-11")
+        self.assertEqual(lines[1], "Balance (higher = better)")
+        self.assertTrue(lines[3].startswith("50 │ ▄"), chart)
+        self.assertTrue(
+            any(line.startswith(" 0 │") for line in lines),
+            chart,
+        )
+        self.assertEqual(
+            stats_charts.summarize_fixed_scores(results, 50),
+            "Played: 2/3 days\nAvg: 44.5/50\nBest: 50/50\nPerfect: 1",
         )
 
     def test_fixed_score_chart_uses_variable_display_maximums(self):
@@ -1299,6 +1333,9 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-18", 1, "Alice", "Kabloom", "#10", 1, -7.999962, "8/8 · 0:38")
             add_score("2026-11-19", 1, "Alice", "Kabloom", "#11", 0, 62 * 0.000001, "0/8 · 1:02")
             add_score("2026-11-20", 1, "Alice", "Kabloom", "#12", 1, -8.999962, "9/8 · 0:38")
+            add_score("2026-11-21", 1, "Alice", "Cutle", "#401", 1, -50.0, "50:50")
+            add_score("2026-11-22", 1, "Alice", "Cutle", "#402", 0, -39.0, "61:39")
+            add_score("2026-11-23", 1, "Alice", "Cutle", "#403", 1, -50.0, "50:49")
 
             self.assertEqual(
                 stats_charts.load_scores(1, "Trivmount", day(9), day(17)),
@@ -1344,6 +1381,14 @@ class AttemptModelTests(unittest.TestCase):
                     scored(day(18), 8, 8),
                     scored(day(19), 0, 8),
                     score_missing(day(20)),
+                ],
+            )
+            self.assertEqual(
+                stats_charts.load_scores(1, "Cutle", day(21), day(23)),
+                [
+                    scored(day(21), 50, 50),
+                    scored(day(22), 39, 50),
+                    score_missing(day(23)),
                 ],
             )
         finally:

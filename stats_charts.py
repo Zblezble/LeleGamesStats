@@ -33,6 +33,7 @@ _ATTEMPT_DISPLAY = re.compile(r"^([1-9]\d*)\s*/\s*([1-9]\d*)")
 _DNF_DISPLAY = re.compile(r"^(?:dnf|x\s*/\s*([1-9]\d*))$", re.IGNORECASE)
 _NUMBER_TEXT = r"\d[\d,]*"
 _SCORE_RATIO = re.compile(rf"^({_NUMBER_TEXT})\s*/\s*({_NUMBER_TEXT})")
+_BALANCED_RATIO = re.compile(r"^(\d{1,3})\s*:\s*(\d{1,3})(?!\d)")
 _SCORE_POINTS = re.compile(rf"^({_NUMBER_TEXT})\s*pts(?:\s*\([^)]*\))?$", re.IGNORECASE)
 _PONOR_SCORE = re.compile(rf"^({_NUMBER_TEXT})\s*b$", re.IGNORECASE)
 _REDACTLE_SCORE = re.compile(r"^(\d+)g(?:,\s*(\d+)h)?(?:\s*\(|$)", re.IGNORECASE)
@@ -332,6 +333,15 @@ def _score_from_row(day: date, solved: object, display_score: str | None,
 
     def number(text: str) -> int:
         return int(text.replace(",", ""))
+
+    if meta.get("score_mode") == "balanced_ratio":
+        balanced = _BALANCED_RATIO.match(display)
+        if not balanced:
+            return None
+        left, right = number(balanced.group(1)), number(balanced.group(2))
+        if left + right != 100:
+            return None
+        return DailyScore(day, "score", min(left, right), meta["max_score"])
 
     ratio = _SCORE_RATIO.match(display)
     if meta["renderer"] == "fixed_score":

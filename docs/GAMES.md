@@ -10,6 +10,7 @@
 | 💯 | Centumth | 100-question daily knowledge quiz. | [Play](https://centumth.com) |
 | 🛫 | City2City | Connect two cities by nonstop flights, fastest wins. | [Play](https://city2city.goldfishwatercooler.com/) |
 | ♞ | Chessle | Solve a chess position in six attempts. | [Play](https://wordle.global/en/chessle) |
+| ✂️ | Cutle | Cut the daily shape as close to 50:50 as possible. | [Play](https://pfiffel.com/cutle) |
 | ⏳ | Eraly | Daily historical time-travel quiz. | [Play](https://eraly.io) |
 | 🛰️ | Farflung | Daily five-pin geography expedition. | [Play](https://farflung.game/) |
 | 🧪 | Fermi | Three daily estimation questions; lower error wins. | [Play](https://fermi.gg) |
