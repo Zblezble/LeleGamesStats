@@ -27,7 +27,7 @@ _RATIO_DISPLAY = re.compile(r"^\s*(\d+|X)\s*/\s*([1-9]\d*)", re.IGNORECASE)
 _GUESS_COUNT_DISPLAY = re.compile(
     r"(\d+)\s*(?:guess(?:es)?|g)\b", re.IGNORECASE
 )
-_POINTS_DISPLAY = re.compile(r"^([\d,]+)\s*pts$", re.IGNORECASE)
+_POINTS_DISPLAY = re.compile(r"^([\d,]+)\s*pts(?:\s*\([^)]*\))?$", re.IGNORECASE)
 _MULTIPLIER_DISPLAY = re.compile(
     r"^\s*(\d[\d,]*(?:\.\d+)?)\s*[×x]", re.IGNORECASE
 )
@@ -273,7 +273,7 @@ def _native_median(game: str, entries: list[tuple]) -> str | None:
         unit = "guess" if median == 1 else "guesses"
         return f"{_format_native_number(median)} {unit}"
 
-    if base_game == "Maptap":
+    if base_game in ("Maptap", "Wormillion"):
         points = []
         for display in displays:
             match = _POINTS_DISPLAY.match(display)

@@ -70,6 +70,7 @@ In the table below, **lower rank_score wins**. The table describes the stored le
 | **Physicsle** | `tries` | Fewer revealed clues wins. `X/5` is a DNF (99). The blue correct-clue, black miss, and white unused-clue squares are presentation-only. |
 | **PoopGuessr** | `tries` | Fewer guesses wins. `X/6` is a DNF (99). The five-column class, diet, habitat, region, and size grid is presentation-only. |
 | **Shrimply** | `tries` + heat tiebreak | Fewer guesses win. `X/6` is a DNF (99). Equal guess counts are ordered by the share's heat row: hotter misses (🟥 > 🟧 > 🟨 > ⬜) mean the player got close sooner and rank slightly better. A missing or inconsistent heat row falls back to the flat guess count. The Capitals daily is a separate variant. |
+| **Wormillion** | `-points` + obscurity tiebreak | The published final score is authoritative and higher is better. A completed `0` is still a finished result, not a DNF. Equal scores are ordered by avg obscurity: a more obscure average (higher %) ranks slightly better. The round grid and depth line are presentation-only. Replay and endless shares never count; only the official daily dig parses. |
 
 A compact summary of the typical guess-style games is: **fewer guesses / attempts wins**; the exact failure fallback varies by game (99, 999, or 10000).
 

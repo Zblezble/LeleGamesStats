@@ -819,6 +819,40 @@ def parse_all_games(text: str) -> list[dict]:
             "extra_url": None
         })
 
+    # 32. WORMILLION (Wormillion #109 · 4,604 pts · Deep Rock + stats line).
+    # Name obscure places in ten daily rounds: the published points are
+    # authoritative and higher is better; a completed 0 is not a DNF. Equal
+    # scores are ordered by avg obscurity — a more obscure average dug deeper,
+    # so it lowers the rank by a fraction below one point. The round grid and
+    # the depth line are presentation-only. Replay and endless shares never
+    # parse: only the official daily dig counts.
+    for m in re.finditer(
+        r"Wormillion\s+#(\d+)\s*·\s*([\d,]+)\s*pts\s*·\s*([^\n·]+)",
+        text, re.IGNORECASE
+    ):
+        pid, pts_text, stratum = m.group(1), m.group(2), m.group(3).strip()
+        pts = int(pts_text.replace(",", ""))
+        # The stats line ("378 deep · 36% avg obscurity") sits below the grid;
+        # scan the next few share lines, stopping at the link.
+        pct = None
+        for line in text[m.end():].splitlines()[1:4]:
+            if pct is None and (pct_match := re.search(r"(\d{1,3})%\s*avg obscurity", line)):
+                pct = int(pct_match.group(1))
+                break
+            if line.lstrip().startswith("http") or not line.strip():
+                break
+        rank = float(-pts)
+        if pct is not None:
+            rank -= pct / 10000
+        results.append({
+            "game": "Wormillion",
+            "puzzle_id": f"#{pid}",
+            "solved": 1,  # A published final score is completed, including 0.
+            "rank_score": rank,
+            "display_score": f"{pts:,} pts ({stratum})",
+            "extra_url": None
+        })
+
     if config.DISABLED_GAMES or config.DAILY_ROTATION_ENABLED:
         results = [r for r in results if games.is_game_enabled(r["game"])]
     return results

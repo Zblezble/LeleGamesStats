@@ -361,11 +361,12 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Globle", "#2", 1, 5.0, "5 guesses")
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
-            # Discord caps autocomplete at 25 choices; with 31 chartable games
-            # the alphabetically last six appear once a prefix is typed.
+            # Discord caps autocomplete at 25 choices; with 32 chartable games
+            # the alphabetically last seven appear once a prefix is typed.
             self.assertEqual(len(values), 25)
             self.assertNotIn("Worldle", values)
             self.assertNotIn("Wordle", values)
+            self.assertNotIn("Wormillion", values)
             self.assertNotIn("Trivmount", values)
             self.assertNotIn("Travle", values)
             self.assertNotIn("Tradle", values)
@@ -389,7 +390,8 @@ class AttemptModelTests(unittest.TestCase):
             self.assertNotIn("Chessle (Medium)", values)
             self.assertNotIn("Magnitudle (Size It Up)", values)
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "wor"))
-            self.assertEqual([c.value for c in prefixed], ["Wordle", "Worldle"])
+            self.assertEqual([c.value for c in prefixed],
+                             ["Wordle", "Worldle", "Wormillion"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "poop"))
             self.assertEqual([c.value for c in prefixed], ["PoopGuessr"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "atom"))
@@ -580,6 +582,7 @@ class AttemptModelTests(unittest.TestCase):
             "Centumth": "scaled_score",
             "Magnitudle": "scaled_score",
             "Maptap": "scaled_score",
+            "Wormillion": "scaled_score",
             "Redactle": "scaled_score",
             "Roughly (Where from)": "scaled_score",
             "Farflung": "scaled_score",

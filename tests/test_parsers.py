@@ -517,11 +517,53 @@ CASES = [
      "Shrimply Countries #101 · 3/6\n🐋🟧🦐\nhttps://shrimply.andromeda-projects.com",
      [("Shrimply (Countries)", "#101", 1, "3/6")]),
 
+    # --- Wormillion ---
+    ("wormillion daily share",
+     "Wormillion #109 · 4,604 pts · Deep Rock\n"
+     "🟨🟫🟨🟫🟧⬜🟨🟨🟨⬜\n"
+     "378 deep · 36% avg obscurity\n"
+     "https://wormillion.app/?daily",
+     [("Wormillion", "#109", 1, "4,604 pts (Deep Rock)")]),
+    ("wormillion share without a grid line",
+     "Wormillion #110 · 1,204 pts · Bedrock\n"
+     "203 deep · 12% avg obscurity\n"
+     "https://wormillion.app/?daily",
+     [("Wormillion", "#110", 1, "1,204 pts (Bedrock)")]),
+    ("wormillion share without an obscurity stat",
+     "Wormillion #111 · 980 pts · Topsoil\n"
+     "154 deep\n"
+     "https://wormillion.app/?daily",
+     [("Wormillion", "#111", 1, "980 pts (Topsoil)")]),
+    ("wormillion zero is completed, not DNF",
+     "Wormillion #112 · 0 pts · Bedrock\n"
+     "0 deep · 0% avg obscurity\n"
+     "https://wormillion.app/?daily",
+     [("Wormillion", "#112", 1, "0 pts (Bedrock)")]),
+    ("wormillion replay section inside the daily share is ignored",
+     "Wormillion #113 · 4,604 pts · Deep Rock\n"
+     "🟨🟫🟨🟫🟧⬜🟨🟨🟨⬜\n"
+     "378 deep · 36% avg obscurity\n"
+     "Replay · 5,100 pts · 420 deep\n"
+     "🟩🟩🟦🟦🟦🟦🟦🟦🟦💎\n"
+     "https://wormillion.app/?daily",
+     [("Wormillion", "#113", 1, "4,604 pts (Deep Rock)")]),
+    ("wormillion replay share is skipped",
+     "Wormillion #109 replay · 4,820 pts · Deep Rock\n"
+     "390 deep · 41% avg obscurity\n"
+     "https://wormillion.app/?daily",
+     []),
+    ("wormillion endless share is skipped",
+     "Wormillion endless · 4,238 pts · Bedrock\n"
+     "352 deep · 41% avg obscurity\n"
+     "https://wormillion.app/",
+     []),
+
     # --- Negatives: must NOT match ---
     ("banter about wordle", "did you play wordle today?", []),
     ("banter about globle", "this globle is impossible", []),
     ("banter about plain", "that's plain wrong", []),
     ("banter about shrimply", "shrimply today was rough", []),
+    ("banter about wormillion", "wormillion was deep today", []),
     ("trivmount chat mention", "hey did you play Trivmount #40 guys", []),
 ]
 
@@ -619,6 +661,20 @@ RANK_CASES = [
     ("shrimply inconsistent heat row falls back to flat tries",
      "Shrimply Countries #101 · 3/6\n🐋🟧🦐",
      [("Shrimply (Countries)", "#101", 1, 3.0, "3/6")]),
+
+    # --- Wormillion ---
+    ("wormillion ranks higher points first with an obscurity tiebreak",
+     "Wormillion #109 · 4,604 pts · Deep Rock\n"
+     "🟨🟫🟨🟫🟧⬜🟨🟨🟨⬜\n"
+     "378 deep · 36% avg obscurity",
+     [("Wormillion", "#109", 1, -4604.0 - 36 / 10000, "4,604 pts (Deep Rock)")]),
+    ("wormillion more obscure average wins an equal-points tie",
+     "Wormillion #114 · 4,604 pts · Deep Rock\n"
+     "378 deep · 41% avg obscurity",
+     [("Wormillion", "#114", 1, -4604.0 - 41 / 10000, "4,604 pts (Deep Rock)")]),
+    ("wormillion without an obscurity stat ranks flat",
+     "Wormillion #111 · 980 pts · Topsoil\n154 deep",
+     [("Wormillion", "#111", 1, -980.0, "980 pts (Topsoil)")]),
 ]
 
 

@@ -41,6 +41,7 @@ GAME_META = {
     "PoopGuessr": {"icon": "💩", "desc": "identify the animal from five clues in 6 tries", "url": "https://poopguessr.com/"},
     "AtomixQuest": {"icon": "⚗️", "desc": "daily chemistry game, 4 rounds", "url": "https://atomixquest.com/"},
     "Shrimply": {"icon": "🐋", "desc": "guess the daily country from clues in 6 tries", "url": "https://shrimply.andromeda-projects.com"},
+    "Wormillion": {"icon": "🪱", "desc": "dig for obscure places in ten daily rounds", "url": "https://wormillion.app/"},
 }
 
 
@@ -192,6 +193,9 @@ SCORE_CHART_GAMES = {
     "Centumth": {"renderer": "scaled_score", "max_score": 490, "unit": "pts"},
     "Magnitudle": {"renderer": "scaled_score", "max_score": 500, "unit": "pts"},
     "Maptap": {"renderer": "scaled_score", "max_score": None, "unit": "pts"},
+    # Wormillion's scoring was rebalanced ("scores run higher than before");
+    # the published points are authoritative and there is no nominal maximum.
+    "Wormillion": {"renderer": "scaled_score", "max_score": None, "unit": "pts"},
     # Weekly history uses one column per Thursday, not one per calendar day.
     "Thursday Thirty": {
         "renderer": "scaled_score", "max_score": 30, "unit": "correct",
