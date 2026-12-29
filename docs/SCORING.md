@@ -72,6 +72,7 @@ In the table below, **lower rank_score wins**. The table describes the stored le
 | **Shrimply** | `tries` + heat tiebreak | Fewer guesses win. `X/6` is a DNF (99). Equal guess counts are ordered by the share's heat row: hotter misses (🟥 > 🟧 > 🟨 > ⬜) mean the player got close sooner and rank slightly better. A missing or inconsistent heat row falls back to the flat guess count. The Capitals daily is a separate variant. |
 | **Shellennium** | `tries` + heat tiebreak | A Shrimply fork: fewer guesses win, `X/6` is a DNF (99), and the heat row breaks equal-guess ties on the same scale (🟥 > 🟧 > 🟨 > ⬜), a win ending on the crab 🦀. |
 | **Wormillion** | `-points` + obscurity tiebreak | The published final score is authoritative and higher is better. A completed `0` is still a finished result, not a DNF. Equal scores are ordered by avg obscurity: a more obscure average (higher %) ranks slightly better. The round grid and depth line are presentation-only. Replay and endless shares never count; only the official daily dig parses. |
+| **City2City** | `minutes` | The lowest total trip time wins. The `(fastest …)` bracket names the day's best possible trip — the same for everyone that day, so it cannot break ties; matching it is a perfect run. Route chips are presentation-only. A gave-up share ("Showed the route …") is a DNF (10000). Earlier-trip replays and RouteNGdle shares never parse. |
 
 A compact summary of the typical guess-style games is: **fewer guesses / attempts wins**; the exact failure fallback varies by game (99, 999, or 10000).
 

@@ -8,6 +8,7 @@
 |---|---|---|---|
 | ⚗️ | AtomixQuest | Daily chemistry game with four 5-star rounds. | [Play](https://atomixquest.com/) |
 | 💯 | Centumth | 100-question daily knowledge quiz. | [Play](https://centumth.com) |
+| 🛫 | City2City | Connect two cities by nonstop flights, fastest wins. | [Play](https://city2city.goldfishwatercooler.com/) |
 | ♞ | Chessle | Solve a chess position in six attempts. | [Play](https://wordle.global/en/chessle) |
 | ⏳ | Eraly | Daily historical time-travel quiz. | [Play](https://eraly.io) |
 | 🛰️ | Farflung | Daily five-pin geography expedition. | [Play](https://farflung.game/) |

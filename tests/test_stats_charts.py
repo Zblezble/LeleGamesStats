@@ -362,8 +362,8 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Globle", "#2", 1, 5.0, "5 guesses")
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
-            # Discord caps autocomplete at 25 choices; with 33 chartable games
-            # the alphabetically last eight appear once a prefix is typed.
+            # Discord caps autocomplete at 25 choices; with 34 chartable games
+            # the alphabetically last nine appear once a prefix is typed.
             self.assertEqual(len(values), 25)
             self.assertNotIn("Worldle", values)
             self.assertNotIn("Wordle", values)
@@ -373,8 +373,10 @@ class AttemptModelTests(unittest.TestCase):
             self.assertNotIn("Tradle", values)
             self.assertNotIn("Thursday Thirty", values)
             self.assertNotIn("Songspot", values)
+            self.assertNotIn("Songless", values)
             self.assertIn("Shrimply", values)
             self.assertIn("Shellennium", values)
+            self.assertIn("City2City", values)
             self.assertIn("AtomixQuest", values)
             self.assertIn("Physicsle", values)
             self.assertIn("PoopGuessr", values)
@@ -384,7 +386,7 @@ class AttemptModelTests(unittest.TestCase):
             self.assertIn("Globle", values)
             self.assertIn("Metazooa", values)
             self.assertIn("Redactle", values)
-            self.assertIn("Songless", values)
+            self.assertNotIn("Songless", values)
             self.assertIn("Roughly (Where from)", values)
             self.assertIn("Farflung", values)
             self.assertIn("Fermi", values)
@@ -588,6 +590,7 @@ class AttemptModelTests(unittest.TestCase):
             "Magnitudle": "scaled_score",
             "Maptap": "scaled_score",
             "Wormillion": "scaled_score",
+            "City2City": "scaled_score",
             "Redactle": "scaled_score",
             "Roughly (Where from)": "scaled_score",
             "Farflung": "scaled_score",
@@ -949,6 +952,27 @@ class AttemptModelTests(unittest.TestCase):
                 stats_charts.summarize_scaled_scores(results, unit="pts"),
                 "Played: 3/3 days\nAvg: 250 pts\nBest: 450 pts",
             )
+        finally:
+            cleanup(old_path, old_today, path)
+
+    def test_city2city_uses_minutes_lower_is_better(self):
+        old_path, old_today, path = fresh_db("2026-11-18")
+        try:
+            add_score("2026-11-15", 1, "Alice", "City2City", "79", 1,
+                      1485.0, "24h 45m (fastest 20h 05m)")
+            add_score("2026-11-16", 1, "Alice", "City2City", "80", 1,
+                      1105.0, "18h 25m (fastest 18h 25m)")
+            add_score("2026-11-17", 1, "Alice", "City2City", "81", 0,
+                      10000.0, "DNF")
+            results = stats_charts.load_scores(1, "City2City", day(15), day(17))
+            self.assertEqual(results, [
+                scored(day(15), 1485, None),
+                scored(day(16), 1105, None),
+                score_dnf(day(17)),
+            ])
+            resolved, variants = stats_charts.resolve_chart_game(
+                1, "City2City", day(15), day(17))
+            self.assertEqual((resolved, variants), ("City2City", []))
         finally:
             cleanup(old_path, old_today, path)
 

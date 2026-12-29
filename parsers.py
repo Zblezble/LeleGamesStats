@@ -22,6 +22,26 @@ _FARFLUNG_TIP_PATTERN = "|".join((FARFLUNG_MISS, *FARFLUNG_RARITIES))
 _HEAT_BANDS = {"⬜": 0, "🟨": 1, "🟧": 2, "🟥": 3}
 
 
+def _c2c_duration(minutes: int) -> str:
+    """City2City's own duration(): hours and two-digit minutes, or bare minutes."""
+    if minutes >= 60:
+        return f"{minutes // 60}h {minutes % 60:02d}m"
+    return f"{minutes}m"
+
+
+# A City2City time line: "24h 45m (fastest 20h 05m), 3 flights". The fastest
+# bracket and the flight count are optional; sub-hour times skip the hours.
+_C2C_TIME_LINE = re.compile(
+    r"^(?:(\d+)\s*h\s+)?(\d{1,2})\s*m"
+    r"(?:\s*\(\s*fastest\s+(?:(\d+)\s*h\s+)?(\d{1,2})\s*m\s*\))?"
+    r"(?:,\s*(\d+)\s+flights?)?\s*$", re.IGNORECASE
+)
+_C2C_GAVE_UP = re.compile(
+    r"^Showed the route (?:after\s+(\d+)\s+flights?|before any flight)\s*$",
+    re.IGNORECASE
+)
+
+
 def _heat_tiebreak_rank(tries: int, heat_row: str | None, start: str, win: str) -> float:
     """Flat tries rank, tightened when the share's heat row is consistent.
 
@@ -853,6 +873,55 @@ def parse_all_games(text: str) -> list[dict]:
             "solved": solved,
             "rank_score": rank,
             "display_score": f"{score_ch}/6",
+            "extra_url": None
+        })
+
+    # 34. CITY2CITY (City2City 79 + time line). Fly two cities apart on real
+    # nonstop flights: the lowest total trip time wins. The "(fastest …)"
+    # bracket names the day's best possible trip — the same for everyone that
+    # day, so it cannot break ties; matching it is a perfect run. The route
+    # chips are presentation-only. A gave-up share ("Showed the route …") is
+    # a DNF (10000). Earlier-trip replays and RouteNGdle shares never parse.
+    for m in re.finditer(r"City2City\s+(\d+)(?!\d)(?!\s*\(an earlier trip\))",
+                         text, re.IGNORECASE):
+        pid = m.group(1)
+        played = gave_up = None
+        for line in text[m.end():].splitlines()[1:7]:
+            stripped = line.strip()
+            if not stripped or stripped.lower().startswith("http"):
+                break
+            if played is None:
+                played = _C2C_TIME_LINE.match(stripped)
+            if gave_up is None and not played:
+                gave_up = _C2C_GAVE_UP.match(stripped)
+        if gave_up is not None:
+            results.append({
+                "game": "City2City",
+                "puzzle_id": f"#{pid}",
+                "solved": 0,
+                "rank_score": 10000.0,  # The shared time-based DNF sentinel.
+                "display_score": "DNF",
+                "extra_url": None
+            })
+            continue
+        if played is None:
+            continue
+        minutes = int(played.group(1) or 0) * 60 + int(played.group(2))
+        if minutes <= 0:
+            continue  # No trip takes zero minutes; refuse nonsense.
+        fastest = None
+        if played.group(3) or played.group(4):
+            fastest = (int(played.group(3) or 0) * 60
+                       + int(played.group(4) or 0))
+        display = _c2c_duration(minutes)
+        if fastest:
+            display += f" (fastest {_c2c_duration(fastest)})"
+        results.append({
+            "game": "City2City",
+            "puzzle_id": f"#{pid}",
+            "solved": 1,
+            "rank_score": float(minutes),
+            "display_score": display,
             "extra_url": None
         })
 

@@ -28,6 +28,7 @@ _GUESS_COUNT_DISPLAY = re.compile(
     r"(\d+)\s*(?:guess(?:es)?|g)\b", re.IGNORECASE
 )
 _POINTS_DISPLAY = re.compile(r"^([\d,]+)\s*pts(?:\s*\([^)]*\))?$", re.IGNORECASE)
+_TIME_DISPLAY = re.compile(r"^(?:(\d+)\s*h\s+)?(\d{1,2})\s*m\b", re.IGNORECASE)
 _MULTIPLIER_DISPLAY = re.compile(
     r"^\s*(\d[\d,]*(?:\.\d+)?)\s*[×x]", re.IGNORECASE
 )
@@ -282,6 +283,17 @@ def _native_median(game: str, entries: list[tuple]) -> str | None:
         if not points:
             return None
         return f"{int(_median(points)):,} pts"
+
+    if base_game == "City2City":
+        minutes = []
+        for display in displays:
+            match = _TIME_DISPLAY.match(display)
+            if match:
+                minutes.append(int(match.group(1) or 0) * 60 + int(match.group(2)))
+        if not minutes:
+            return None
+        median = int(round(_median(minutes)))
+        return f"{median // 60}h {median % 60:02d}m" if median >= 60 else f"{median}m"
 
     if base_game == "Fermi":
         multipliers = []

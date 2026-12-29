@@ -534,6 +534,48 @@ CASES = [
      "Shellennium #85 · 3/6\n⛳🟧🦀\nhttps://shellennium.andromeda-projects.com",
      [("Shellennium", "#85", 1, "3/6")]),
 
+    # --- City2City ---
+    ("city2city user share",
+     "City2City 79\nGuam to Athens\n🟥🟨🟥🟨🟩\n"
+     "24h 45m (fastest 20h 05m), 3 flights\nCan you beat my time?\n"
+     "https://city2city.goldfishwatercooler.com/?s",
+     [("City2City", "#79", 1, "24h 45m (fastest 20h 05m)")]),
+    ("city2city matched the fastest possible",
+     "City2City 80\nLisbon to Tokyo\n🟩🟩🟩\n"
+     "18h 30m (fastest 18h 30m), 2 flights\nI matched the fastest possible. Can you?\n"
+     "https://city2city.goldfishwatercooler.com/?s",
+     [("City2City", "#80", 1, "18h 30m (fastest 18h 30m)")]),
+    ("city2city hard mode shares the same game",
+     "City2City 81 · Hard mode\nOslo to Perth\n🟩🟨🟩\n"
+     "21h 05m (fastest 19h 40m), 3 flights\nCan you beat my time?\n"
+     "https://city2city.goldfishwatercooler.com/?s",
+     [("City2City", "#81", 1, "21h 05m (fastest 19h 40m)")]),
+    ("city2city sub-hour time skips the hours",
+     "City2City 82\nDublin to London\n🟩\n"
+     "45m (fastest 1h 05m), 1 flight\nCan you beat my time?\n"
+     "https://city2city.goldfishwatercooler.com/?s",
+     [("City2City", "#82", 1, "45m (fastest 1h 05m)")]),
+    ("city2city gave up after two flights",
+     "City2City 83\nCairo to Honolulu\n🟧🟥🟥\n"
+     "Showed the route after 2 flights\nCan you find a way?\n"
+     "https://city2city.goldfishwatercooler.com/?s",
+     [("City2City", "#83", 0, "DNF")]),
+    ("city2city gave up before any flight",
+     "City2City 84\nLa Paz to Jakarta\n🟥\n"
+     "Showed the route before any flight\nCan you find a way?\n"
+     "https://city2city.goldfishwatercooler.com/?s",
+     [("City2City", "#84", 0, "DNF")]),
+    ("city2city earlier-trip replay is skipped",
+     "City2City 79 (an earlier trip)\nGuam to Athens\n🟩🟩🟩\n"
+     "20h 05m (fastest 20h 05m), 3 flights\nCan you beat my time?\n"
+     "https://city2city.goldfishwatercooler.com/?day=78&s",
+     []),
+    ("city2city missing flights count still parses",
+     "City2City 85\nManila to Reykjavik\n🟩🟩🟩🟩\n"
+     "26h 10m (fastest 24h 00m)\nCan you beat my time?\n"
+     "https://city2city.goldfishwatercooler.com/?s",
+     [("City2City", "#85", 1, "26h 10m (fastest 24h 00m)")]),
+
     # --- Wormillion ---
     ("wormillion daily share",
      "Wormillion #109 · 4,604 pts · Deep Rock\n"
@@ -582,6 +624,7 @@ CASES = [
     ("banter about shrimply", "shrimply today was rough", []),
     ("banter about shellennium", "shellennium shell-shocked me", []),
     ("banter about wormillion", "wormillion was deep today", []),
+    ("banter about city2city", "city2city was brutal today", []),
     ("trivmount chat mention", "hey did you play Trivmount #40 guys", []),
 ]
 
@@ -693,6 +736,17 @@ RANK_CASES = [
     ("shellennium failure uses the shared DNF sentinel",
      "Shellennium #83 · X/6",
      [("Shellennium", "#83", 0, 99.0, "X/6")]),
+
+    # --- City2City ---
+    ("city2city ranks lower minutes first",
+     "City2City 79\nGuam to Athens\n🟥🟨🟥🟨🟩\n24h 45m (fastest 20h 05m), 3 flights",
+     [("City2City", "#79", 1, 1485.0, "24h 45m (fastest 20h 05m)")]),
+    ("city2city fastest bracket does not break ties",
+     "City2City 86\nRome to Auckland\n🟩🟩🟩\n19h 00m (fastest 17h 15m), 2 flights",
+     [("City2City", "#86", 1, 1140.0, "19h 00m (fastest 17h 15m)")]),
+    ("city2city gave up uses the shared DNF sentinel",
+     "City2City 83\nCairo to Honolulu\n🟧🟥🟥\nShowed the route after 2 flights",
+     [("City2City", "#83", 0, 10000.0, "DNF")]),
 
     # --- Wormillion ---
     ("wormillion ranks higher points first with an obscurity tiebreak",

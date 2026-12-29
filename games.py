@@ -40,6 +40,7 @@ GAME_META = {
     "Physicsle": {"icon": "⚛️", "desc": "identify a physics phenomenon from 5 clues", "url": "https://daily-le.com/physicsle"},
     "PoopGuessr": {"icon": "💩", "desc": "identify the animal from five clues in 6 tries", "url": "https://poopguessr.com/"},
     "AtomixQuest": {"icon": "⚗️", "desc": "daily chemistry game, 4 rounds", "url": "https://atomixquest.com/"},
+    "City2City": {"icon": "🛫", "desc": "connect two cities by nonstop flights, fastest wins", "url": "https://city2city.goldfishwatercooler.com/"},
     "Shrimply": {"icon": "🐋", "desc": "guess the daily country from clues in 6 tries", "url": "https://shrimply.andromeda-projects.com"},
     "Shellennium": {"icon": "🦀", "desc": "pin the daily historical event in 6 tries", "url": "https://shellennium.andromeda-projects.com"},
     "Wormillion": {"icon": "🪱", "desc": "dig for obscure places in ten daily rounds", "url": "https://wormillion.app/"},
@@ -198,6 +199,12 @@ SCORE_CHART_GAMES = {
     # Wormillion's scoring was rebalanced ("scores run higher than before");
     # the published points are authoritative and there is no nominal maximum.
     "Wormillion": {"renderer": "scaled_score", "max_score": None, "unit": "pts"},
+    # City2City's fastest-possible bracket is the same for everyone that day,
+    # so raw minutes order fairly; runaways (an open tab) cap the axis.
+    "City2City": {
+        "renderer": "scaled_score", "max_score": None, "unit": "min",
+        "lower_is_better": True, "cap_outliers": True,
+    },
     # Weekly history uses one column per Thursday, not one per calendar day.
     "Thursday Thirty": {
         "renderer": "scaled_score", "max_score": 30, "unit": "correct",

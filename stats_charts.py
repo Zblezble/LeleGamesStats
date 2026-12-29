@@ -35,6 +35,8 @@ _NUMBER_TEXT = r"\d[\d,]*"
 _SCORE_RATIO = re.compile(rf"^({_NUMBER_TEXT})\s*/\s*({_NUMBER_TEXT})")
 _SCORE_POINTS = re.compile(rf"^({_NUMBER_TEXT})\s*pts(?:\s*\([^)]*\))?$", re.IGNORECASE)
 _REDACTLE_SCORE = re.compile(r"^(\d+)g(?:,\s*(\d+)h)?(?:\s*\(|$)", re.IGNORECASE)
+# City2City: "24h 45m (fastest 20h 05m)" — the fastest bracket is optional.
+_C2C_SCORE = re.compile(r"^(?:(\d+)\s*h\s+)?(\d{1,2})\s*m\b", re.IGNORECASE)
 _ROUGHLY_GRID = re.compile(r"^~(\d+(?:\.\d+)?)%(?:\s*·|$)", re.IGNORECASE)
 _FARFLUNG_SCORE = re.compile(
     r"^(\d+)\s*/\s*(\d+)(?:\s*km)?(?:\s*·\s*best\s+(\w+))?(?:\s*\((\w+)\))?$",
@@ -412,6 +414,17 @@ def _score_from_row(day: date, solved: object, display_score: str | None,
                 and (maximum is None or score <= maximum)):
             return DailyScore(day, "score", score, None)
         return None
+
+    if games.score_chart_family(game_name) == "City2City":
+        if solved == 0:
+            return DailyScore(day, "dnf", None, None, None)
+        match = _C2C_SCORE.match(display)
+        if not match:
+            return None
+        minutes = int(match.group(1) or 0) * 60 + int(match.group(2))
+        if minutes <= 0:
+            return None
+        return DailyScore(day, "score", minutes, None)
 
     if not ratio:
         return None
