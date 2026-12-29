@@ -213,6 +213,7 @@ class AttemptModelTests(unittest.TestCase):
             "Physicsle": 5,
             "PoopGuessr": 6,
             "Shrimply": 6,
+            "Shellennium": 6,
             "Travle": 14,
         }
         self.assertEqual(
@@ -361,8 +362,8 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Globle", "#2", 1, 5.0, "5 guesses")
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
-            # Discord caps autocomplete at 25 choices; with 32 chartable games
-            # the alphabetically last seven appear once a prefix is typed.
+            # Discord caps autocomplete at 25 choices; with 33 chartable games
+            # the alphabetically last eight appear once a prefix is typed.
             self.assertEqual(len(values), 25)
             self.assertNotIn("Worldle", values)
             self.assertNotIn("Wordle", values)
@@ -371,7 +372,9 @@ class AttemptModelTests(unittest.TestCase):
             self.assertNotIn("Travle", values)
             self.assertNotIn("Tradle", values)
             self.assertNotIn("Thursday Thirty", values)
+            self.assertNotIn("Songspot", values)
             self.assertIn("Shrimply", values)
+            self.assertIn("Shellennium", values)
             self.assertIn("AtomixQuest", values)
             self.assertIn("Physicsle", values)
             self.assertIn("PoopGuessr", values)
@@ -392,6 +395,8 @@ class AttemptModelTests(unittest.TestCase):
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "wor"))
             self.assertEqual([c.value for c in prefixed],
                              ["Wordle", "Worldle", "Wormillion"])
+            prefixed = asyncio.run(commands._chart_game_autocomplete(None, "she"))
+            self.assertEqual([c.value for c in prefixed], ["Shellennium"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "poop"))
             self.assertEqual([c.value for c in prefixed], ["PoopGuessr"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "atom"))

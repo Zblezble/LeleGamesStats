@@ -517,6 +517,23 @@ CASES = [
      "Shrimply Countries #101 · 3/6\n🐋🟧🦐\nhttps://shrimply.andromeda-projects.com",
      [("Shrimply (Countries)", "#101", 1, "3/6")]),
 
+    # --- Shellennium ---
+    ("shellennium user share",
+     "Shellennium #82 · 5/6\n⛳⬜🟨🟨🟥🦀\nhttps://shellennium.andromeda-projects.com",
+     [("Shellennium", "#82", 1, "5/6")]),
+    ("shellennium official example share",
+     "Shellennium #12 · 4/6\n⛳⬜🟨🟧🦀\nhttps://shellennium.andromeda-projects.com",
+     [("Shellennium", "#12", 1, "4/6")]),
+    ("shellennium failed share",
+     "Shellennium #83 · X/6\n⛳🟥🟥🟥🟥🟥🟥💀\nhttps://shellennium.andromeda-projects.com",
+     [("Shellennium", "#83", 0, "X/6")]),
+    ("shellennium one-guess win",
+     "Shellennium #84 · 1/6\n⛳🦀\nhttps://shellennium.andromeda-projects.com",
+     [("Shellennium", "#84", 1, "1/6")]),
+    ("shellennium inconsistent heat row still parses flat",
+     "Shellennium #85 · 3/6\n⛳🟧🦀\nhttps://shellennium.andromeda-projects.com",
+     [("Shellennium", "#85", 1, "3/6")]),
+
     # --- Wormillion ---
     ("wormillion daily share",
      "Wormillion #109 · 4,604 pts · Deep Rock\n"
@@ -563,6 +580,7 @@ CASES = [
     ("banter about globle", "this globle is impossible", []),
     ("banter about plain", "that's plain wrong", []),
     ("banter about shrimply", "shrimply today was rough", []),
+    ("banter about shellennium", "shellennium shell-shocked me", []),
     ("banter about wormillion", "wormillion was deep today", []),
     ("trivmount chat mention", "hey did you play Trivmount #40 guys", []),
 ]
@@ -661,6 +679,20 @@ RANK_CASES = [
     ("shrimply inconsistent heat row falls back to flat tries",
      "Shrimply Countries #101 · 3/6\n🐋🟧🦐",
      [("Shrimply (Countries)", "#101", 1, 3.0, "3/6")]),
+
+    # --- Shellennium ---
+    ("shellennium ranks with the shared heat tiebreak",
+     "Shellennium #82 · 5/6\n⛳⬜🟨🟨🟥🦀",
+     [("Shellennium", "#82", 1, 5 + 7 / 13, "5/6")]),
+    ("shellennium hotter misses rank better at equal guesses",
+     "Shellennium #12 · 4/6\n⛳🟥🟥🟥🦀",
+     [("Shellennium", "#12", 1, 4.0, "4/6")]),
+    ("shellennium coldest misses stay under the next guess count",
+     "Shellennium #86 · 2/6\n⛳⬜🦀",
+     [("Shellennium", "#86", 1, 2.75, "2/6")]),
+    ("shellennium failure uses the shared DNF sentinel",
+     "Shellennium #83 · X/6",
+     [("Shellennium", "#83", 0, 99.0, "X/6")]),
 
     # --- Wormillion ---
     ("wormillion ranks higher points first with an obscurity tiebreak",

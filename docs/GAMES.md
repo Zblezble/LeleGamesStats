@@ -27,6 +27,7 @@
 | `████` | Redactle | Unredact the hidden Wikipedia article. | [Play](https://redactle.net) |
 | 🧭 | Regionle | Find the mystery region in 7 guesses. | [Play](https://regionle.io/) |
 | 📏 | Roughly | Daily estimation duels. | [Play](https://roughly.is) |
+| 🦀 | Shellennium | Pin the daily historical event in 6 tries. | [Play](https://shellennium.andromeda-projects.com) |
 | 🐋 | Shrimply | Guess the daily country from clues in 6 tries. | [Play](https://shrimply.andromeda-projects.com) |
 | 🎵 | Songless | Guess songs from short clips, per genre. | [Play](https://lessgames.com/songless) |
 | 🎧 | Songspot | Guess 5 songs for daily points. | [Play](https://songspot.co/daily) |
