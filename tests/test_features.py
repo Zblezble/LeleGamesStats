@@ -183,7 +183,8 @@ def test_games_command_lists_games_alphabetically():
         names = [line.split("**", 2)[1] for line in lines]
         assert names == ["alpha", "Maptap", "Worldle"], names
         assert description.endswith(
-            "All games reset at midnight, your local time. Redactle resets at 17:00."
+            "All games reset at midnight, your local time. Redactle resets at 17:00. "
+            "🎲 games take turns as the daily rotation and are only playable on their day."
         )
     finally:
         commands.ACTIVE_GAME_META = old_meta

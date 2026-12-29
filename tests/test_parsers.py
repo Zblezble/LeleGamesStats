@@ -77,6 +77,28 @@ ATOMIXQUEST_PARTIAL = (
     "https://atomixquest.com/?ref=share"
 )
 
+# The supplied eight-question share. Correct answers are primary; the native
+# timer only separates equal-correct climbs.
+KABLOOM_SHARE = (
+    "Kabloom #65 · Countries 🌋 8/8 · Golden Summit\n"
+    "⭐🧗🧗🧗🧗🧗🧗🧗👑\n"
+    "⏱️ Top in 0:38 · faster than 90%\n"
+    "Not one answer wasted. 59% reached the top.\n"
+    "https://kabloom.io/b/65-8"
+)
+KABLOOM_PARTIAL = (
+    "Kabloom #66 · Animals 🌋 6/8\n"
+    "⭐🧗🧗🧗🧗🧗🧗🌋🌋\n"
+    "⏱️ Top in 1:02\n"
+    "https://kabloom.io/b/66-6"
+)
+KABLOOM_ZERO = (
+    "Kabloom #67 · Movies 🌋 0/8\n"
+    "🌋🌋🌋🌋🌋🌋🌋🌋\n"
+    "⏱️ Top in 2:03 · faster than 4%\n"
+    "https://kabloom.io/b/67-0"
+)
+
 # The user-supplied share that motivated the grid-first / best-round tiebreak.
 # Grid mean = (0.725 x 3 + 0.15 + 0.925) / 5 = 0.65, native best round = 95%.
 ROUGHLY_FULL_SHARE = (
@@ -242,6 +264,17 @@ CASES = [
     ("trivmount SUMMIT without grid",
      "Trivmount #41 ⛰️ SUMMIT\nhttps://trivmount.com/",
      [("Trivmount", "#41", 1, "12/12")]),
+
+    # --- Kabloom ---
+    ("kabloom perfect with native timer",
+      KABLOOM_SHARE,
+      [("Kabloom", "#65", 1, "8/8 · 0:38")]),
+    ("kabloom partial competes without a summit title",
+      KABLOOM_PARTIAL,
+      [("Kabloom", "#66", 0, "6/8 · 1:02")]),
+    ("kabloom zero is a completed graded result",
+      KABLOOM_ZERO,
+      [("Kabloom", "#67", 0, "0/8 · 2:03")]),
 
     # --- Thursday Thirty ---
     ("thursday thirty",
@@ -635,8 +668,25 @@ CASES = [
     ("banter about shrimply", "shrimply today was rough", []),
     ("banter about shellennium", "shellennium shell-shocked me", []),
     ("banter about wormillion", "wormillion was deep today", []),
+    ("banter about kabloom", "kabloom was steep today", []),
     ("banter about ponor", "ponor was deep today", []),
     ("banter about city2city", "city2city was brutal today", []),
+    ("kabloom rejects another question total",
+      "Kabloom #65 · Countries 🌋 7/7\n⭐🧗🧗🧗🧗🧗🧗👑\n"
+      "⏱️ Top in 0:38\nhttps://kabloom.io/b/65-7",
+      []),
+    ("kabloom rejects an impossible correct count",
+      KABLOOM_SHARE.replace("8/8", "9/8"),
+      []),
+    ("kabloom rejects a missing timer",
+      "Kabloom #65 · Countries 🌋 8/8 · Golden Summit\n"
+      "⭐🧗🧗🧗🧗🧗🧗🧗👑\n"
+      "Not one answer wasted.\n"
+      "https://kabloom.io/b/65-8",
+      []),
+    ("kabloom rejects a malformed timer",
+      KABLOOM_SHARE.replace("0:38", "0:60"),
+      []),
     ("trivmount chat mention", "hey did you play Trivmount #40 guys", []),
 ]
 
@@ -678,6 +728,18 @@ RANK_CASES = [
      "Ponor #62 🤿\n275 b\n\n🐟🦈🐟🫧🐟🐟🐙\n\n"
      "Hraj taky 👉 ponor.cz/?z=s&od=0dtqnms0es",
      [("Ponor", "#62", 1, -275.0, "275 b")]),
+    ("kabloom correct count dominates with time as the tiebreak",
+     KABLOOM_SHARE,
+     [("Kabloom", "#65", 1, -8 + 38 * 0.000001, "8/8 · 0:38")]),
+    ("kabloom equal correct counts carry the timer tiebreak",
+     KABLOOM_SHARE.replace("0:38", "0:45"),
+     [("Kabloom", "#65", 1, -8 + 45 * 0.000001, "8/8 · 0:45")]),
+    ("kabloom partial rank stays below every perfect climb",
+     KABLOOM_PARTIAL,
+     [("Kabloom", "#66", 0, -6 + 62 * 0.000001, "6/8 · 1:02")]),
+    ("kabloom zero remains a valid graded rank",
+     KABLOOM_ZERO,
+     [("Kabloom", "#67", 0, 123 * 0.000001, "0/8 · 2:03")]),
     ("eraly ranks final score higher-is-better",
      "Eraly #46 · I travelled to 1709 AD▰▰▰▰▰▱▱▱▱▱ 355/700\n"
      "🟦🟩🟧🟩🟩🟧🟧",
@@ -877,6 +939,34 @@ def fermi_tiebreak_checks() -> tuple[int, list[str]]:
     return checks, failures
 
 
+def kabloom_tiebreak_checks() -> tuple[int, list[str]]:
+    """Correct answers dominate; elapsed time only orders equal scores."""
+    failures: list[str] = []
+    checks = 0
+
+    def check(name, actual, expected):
+        nonlocal checks
+        checks += 1
+        if actual != expected:
+            failures.append(f"{name}\n  expected: {expected!r}\n  got:      {actual!r}")
+
+    baseline = parse_all_games(KABLOOM_SHARE)[0]
+    faster_equal = parse_all_games(KABLOOM_SHARE.replace("0:38", "0:31"))[0]
+    slower_equal = parse_all_games(KABLOOM_SHARE.replace("0:38", "0:45"))[0]
+    fast_partial = parse_all_games(
+        KABLOOM_PARTIAL.replace("6/8", "7/8").replace("1:02", "0:01")
+    )[0]
+    check("a faster equal-correct climb ranks first",
+          faster_equal["rank_score"] < baseline["rank_score"], True)
+    check("a slower equal-correct climb ranks behind",
+          baseline["rank_score"] < slower_equal["rank_score"], True)
+    check("a perfect climb beats a faster partial climb",
+          baseline["rank_score"] < fast_partial["rank_score"], True)
+    check("only the perfect climb is solved",
+          (baseline["solved"], fast_partial["solved"]), (1, 0))
+    return checks, failures
+
+
 def main() -> int:
     failures = 0
     for name, text, expected in CASES:
@@ -918,6 +1008,13 @@ def main() -> int:
         print(f"FAIL {failure}")
     if not fermi_failures:
         print(f"ok   Fermi final multiplier primary / crowd-rank tiebreak ({fermi_total} checks)")
+    kabloom_total, kabloom_failures = kabloom_tiebreak_checks()
+    total += kabloom_total
+    failures += len(kabloom_failures)
+    for failure in kabloom_failures:
+        print(f"FAIL {failure}")
+    if not kabloom_failures:
+        print(f"ok   Kabloom correct count primary / timer tiebreak ({kabloom_total} checks)")
     print(f"\n{total - failures}/{total} cases passed")
     return 1 if failures else 0
 

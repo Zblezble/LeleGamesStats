@@ -194,6 +194,52 @@ def test_shared_eligibility_helper_excludes_legacy_sentinels_and_keeps_zero():
         cleanup(old_path, path)
 
 
+def test_kabloom_correct_count_and_timer_drive_graded_placement():
+    old_path, path = fresh_db()
+    old_prison = config.PRISON_ENABLED
+    config.PRISON_ENABLED = False
+    try:
+        board_date = "2025-03-08"
+        add_score(board_date, 1, "Alice", "Kabloom", "#65", 1,
+                  -8 + 45 * 0.000001, "8/8 · 0:45",
+                  timestamp="2025-03-08 09:00:00")
+        add_score(board_date, 2, "Bob", "Kabloom", "#65", 1,
+                  -8 + 38 * 0.000001, "8/8 · 0:38",
+                  timestamp="2025-03-08 10:00:00")
+        add_score(board_date, 3, "Cara", "Kabloom", "#65", 0,
+                  -7 + 1 * 0.000001, "7/8 · 0:01",
+                  timestamp="2025-03-08 11:00:00")
+
+        # Correct count is primary; the timer only orders equal counts. The
+        # partial still earns a graded placement, while only 8/8 is solved.
+        assert embeds.placement_of(board_date, "Kabloom", "#65", 2) == "1/3"
+        assert embeds.placement_of(board_date, "Kabloom", "#65", 1) == "2/3"
+        assert embeds.placement_of(board_date, "Kabloom", "#65", 3) == "3/3"
+        points, names = embeds.compute_daily_points(board_date)
+        assert points == {2: 3, 1: 2, 3: 1}, points
+        assert set(names) == {1, 2, 3}, names
+
+        embed = embeds.build_daily_embed(board_date)
+        field = next(f for f in embed.fields if "Kabloom" in (f.name or ""))
+        value = field.value or ""
+        assert value.index("8/8 · 0:38") < value.index("8/8 · 0:45") < value.index("7/8 · 0:01"), value
+
+        assert games.is_ranked_result("Kabloom", 0, -7 + 1 * 0.000001)
+        assert not games.is_ranked_result("Kabloom", 0, 10000.0)
+        assert db.forfeit_entry(board_date, 4, "DNF", "Kabloom") == ("#65", False)
+        with sqlite3.connect(config.DB_PATH) as conn:
+            row = conn.execute(
+                "SELECT solved, rank_score, display_score FROM scores"
+                " WHERE board_date = ? AND user_id = 4",
+                (board_date,),
+            ).fetchone()
+        assert row == (0, 10000.0, "DNF"), row
+        assert embeds.placement_of(board_date, "Kabloom", "#65", 4) is None
+    finally:
+        config.PRISON_ENABLED = old_prison
+        cleanup(old_path, path)
+
+
 def _snapshot():
     with sqlite3.connect(config.DB_PATH) as conn:
         return conn.execute(

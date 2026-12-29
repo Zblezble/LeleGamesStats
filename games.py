@@ -34,6 +34,7 @@ GAME_META = {
     "Farflung": {"icon": "🛰️", "desc": "daily five-pin geography expedition", "url": "https://farflung.game/"},
     "Fermi": {"icon": "🧪", "desc": "three daily estimation questions, lowest error wins", "url": "https://fermi.gg"},
     "Krillion": {"icon": "🦐", "desc": "seven daily rare-answer prompts", "url": "https://krillion.io/"},
+    "Kabloom": {"icon": "🌋", "desc": "eight-question daily volcano climb", "url": "https://kabloom.io/"},
     "Ponor": {"icon": "🤿", "desc": "seven daily rare-answer prompts in Czech", "url": "https://ponor.cz/"},
     "Eraly": {"icon": "⏳", "desc": "daily historical time-travel quiz", "url": "https://eraly.io"},
     "Somebodle": {"icon": "👤", "desc": "guess the daily historical figure in 6 tries", "url": "https://somebodle.andromeda-projects.com"},
@@ -237,6 +238,11 @@ SCORE_CHART_GAMES = {
         "renderer": "scaled_score", "max_score": 700, "unit": "pts",
         "fixed_axis": True, "axis_label": "Depth (higher = better)",
     },
+    # Kabloom charts correct answers only; elapsed time is a rank tiebreak.
+    "Kabloom": {
+        "renderer": "fixed_score", "max_score": 8, "unit": "correct",
+        "zero_axis": True,
+    },
     # Ponor is the Czech Krillion variant; its native score unit is ``b``.
     "Ponor": {
         "renderer": "scaled_score", "max_score": 700, "unit": "b",
@@ -329,7 +335,7 @@ def get_game_icon(game_name: str) -> str:
 # closeness (no elimination). All other games stay elimination-style: only
 # solved runs score points. Stats/'win' semantics are per-parser and unchanged.
 # History in Order partials compete, but only a full match is solved (a win/crown).
-GRADED_GAMES = {"Trivmount", "History in Order", "AtomixQuest"}
+GRADED_GAMES = {"Trivmount", "History in Order", "AtomixQuest", "Kabloom"}
 
 
 def is_ranked_result(game: str, solved: int, rank_score) -> bool:
@@ -415,7 +421,7 @@ DIFFICULTY_GAMES = {
     "Wordle", "Worldle", "Flagle", "Regionle", "Mathle", "Trivmount", "Tradle", "Chessle", "History in Order",
     "Thursday Thirty", "Songless", "Songspot", "Centumth", "Majority", "Magnitudle",
     "Somebodle", "Physicsle", "PoopGuessr", "AtomixQuest", "Shrimply",
-    "Shellennium",
+    "Shellennium", "Kabloom",
 }
 
 # First-guess games where hitting on attempt #1 triggers the optional prison mechanic.

@@ -11,7 +11,7 @@ import games
 
 _RATIO_GAMES = {
     "Trivmount", "Thursday Thirty", "Songless", "Centumth",
-    "Majority", "Songspot", "History in Order", "AtomixQuest",
+    "Majority", "Songspot", "History in Order", "AtomixQuest", "Kabloom",
 }
 
 

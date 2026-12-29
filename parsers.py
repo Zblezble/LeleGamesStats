@@ -430,6 +430,51 @@ def parse_all_games(text: str, board_date: str | None = None) -> list[dict]:
             "extra_url": None
         })
 
+    # 13b. KABLOOM (Kabloom #65 · Countries 🌋 8/8 · Golden Summit
+    # ⭐🧗🧗🧗🧗🧗🧗🧗👑
+    # ⏱️ Top in 0:38 · faster than 90%)
+    # Correct answers dominate. The native timer is a strict tiebreak, so an
+    # equal-correct slower climb cannot pass a faster one. Category, summit
+    # title, result emoji and crowd text are presentation-only. Only the
+    # eight-question format is supported; untimed/malformed shares are ignored
+    # rather than inventing a neutral time that could beat a real result.
+    kabloom_header = re.compile(
+        r"^[ \t]*Kabloom[ \t]+#(\d+)\b[^\r\n]*?"
+        r"(\d{1,2})[ \t]*/[ \t]*(\d{1,2})(?![\d/])[^\r\n]*\r?$",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    kabloom_timer = re.compile(
+        r"^[ \t]*⏱(?:️)?[ \t]*Top[ \t]+in[ \t]+(\d+):([0-5]\d)(?!\d).*$",
+        re.IGNORECASE,
+    )
+    for m in kabloom_header.finditer(text):
+        pid, correct, total = m.group(1), int(m.group(2)), int(m.group(3))
+        if total != 8 or not 0 <= correct <= total:
+            continue
+        elapsed = None
+        for line in text[m.end():].splitlines()[1:5]:
+            if not line.strip() or line.lstrip().startswith("http"):
+                break
+            if re.match(r"^[ \t]*Kabloom\b", line, re.IGNORECASE):
+                break
+            timer = kabloom_timer.match(line)
+            if timer:
+                elapsed = int(timer.group(1)) * 60 + int(timer.group(2))
+                break
+        # Keep the time fraction strictly below one correct answer. The native
+        # game is far below this ceiling; rejecting it protects the primary key.
+        if elapsed is None or elapsed >= 1_000_000:
+            continue
+        minutes, seconds = divmod(elapsed, 60)
+        results.append({
+            "game": "Kabloom",
+            "puzzle_id": f"#{pid}",
+            "solved": 1 if correct == total else 0,
+            "rank_score": -float(correct) + elapsed * 0.000001,
+            "display_score": f"{correct}/{total} · {minutes}:{seconds:02d}",
+            "extra_url": None
+        })
+
     # 14. THURSDAY THIRTY (I just completed Thursday Thirty Week 33!🧠 22/30 (73%))
     # teuteuf weekly quiz; ratio scored, replayable any day (scheduled on Thursdays in /missing).
     # The 🧠 marker may be absent, and whitespace/newlines are allowed between
