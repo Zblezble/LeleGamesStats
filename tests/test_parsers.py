@@ -489,10 +489,39 @@ CASES = [
      ATOMIXQUEST_SHARE.replace("08/12", "32/13"),
      []),
 
+    # --- Shrimply ---
+    ("shrimply countries share",
+     "Shrimply Countries #97 · 3/6\n🐋🟧🟧🦐\nhttps://shrimply.andromeda-projects.com",
+     [("Shrimply (Countries)", "#97", 1, "3/6")]),
+    ("shrimply capitals share",
+     "Shrimply Capitals #1 · 2/6\n🐋🟧🦐\nhttps://shrimply.andromeda-projects.com",
+     [("Shrimply (Capitals)", "#1", 1, "2/6")]),
+    ("shrimply combined dailies share both variants",
+     "Shrimply Countries #48 · 4/6\n🐋⬜🟨🟧🦐\n"
+     "Shrimply Capitals #1 · 2/6\n🐋🟧🦐\nhttps://shrimply.andromeda-projects.com",
+     [("Shrimply (Countries)", "#48", 1, "4/6"),
+      ("Shrimply (Capitals)", "#1", 1, "2/6")]),
+    ("shrimply legacy share without a mode",
+     "Shrimply #12 · 4/6\n🐋⬜🟨🟧🦐\nhttps://shrimply.andromeda-projects.com",
+     [("Shrimply", "#12", 1, "4/6")]),
+    ("shrimply failed share",
+     "Shrimply Countries #98 · X/6\n🐋🟥🟥🟥🟥🟥🟥💀\nhttps://shrimply.andromeda-projects.com",
+     [("Shrimply (Countries)", "#98", 0, "X/6")]),
+    ("shrimply one-guess win",
+     "Shrimply Countries #99 · 1/6\n🐋🦐\nhttps://shrimply.andromeda-projects.com",
+     [("Shrimply (Countries)", "#99", 1, "1/6")]),
+    ("shrimply tolerates spaces in the heat row",
+     "Shrimply Countries #100 · 3/6\n🐋 🟧 🟧 🦐\nhttps://shrimply.andromeda-projects.com",
+     [("Shrimply (Countries)", "#100", 1, "3/6")]),
+    ("shrimply inconsistent heat row still parses flat",
+     "Shrimply Countries #101 · 3/6\n🐋🟧🦐\nhttps://shrimply.andromeda-projects.com",
+     [("Shrimply (Countries)", "#101", 1, "3/6")]),
+
     # --- Negatives: must NOT match ---
     ("banter about wordle", "did you play wordle today?", []),
     ("banter about globle", "this globle is impossible", []),
     ("banter about plain", "that's plain wrong", []),
+    ("banter about shrimply", "shrimply today was rough", []),
     ("trivmount chat mention", "hey did you play Trivmount #40 guys", []),
 ]
 
@@ -570,6 +599,26 @@ RANK_CASES = [
     ("atomixquest partial remains a measurable graded result",
      ATOMIXQUEST_PARTIAL,
      [("AtomixQuest", "09/12", 0, -9.0, "9/20 ★")]),
+
+    # --- Shrimply ---
+    ("shrimply ranks fewer guesses first with a heat tiebreak",
+     "Shrimply Countries #97 · 3/6\n🐋🟧🟧🦐",
+     [("Shrimply (Countries)", "#97", 1, 3 + 2 / 7, "3/6")]),
+    ("shrimply hotter misses rank better at equal guesses",
+     "Shrimply Countries #97 · 3/6\n🐋🟥🟥🦐",
+     [("Shrimply (Countries)", "#97", 1, 3.0, "3/6")]),
+    ("shrimply coldest misses stay under the next guess count",
+     "Shrimply Countries #97 · 2/6\n🐋⬜🦐",
+     [("Shrimply (Countries)", "#97", 1, 2.75, "2/6")]),
+    ("shrimply one-guess win has no heat tiebreak",
+     "Shrimply Countries #99 · 1/6\n🐋🦐",
+     [("Shrimply (Countries)", "#99", 1, 1.0, "1/6")]),
+    ("shrimply failure uses the shared DNF sentinel",
+     "Shrimply Countries #98 · X/6",
+     [("Shrimply (Countries)", "#98", 0, 99.0, "X/6")]),
+    ("shrimply inconsistent heat row falls back to flat tries",
+     "Shrimply Countries #101 · 3/6\n🐋🟧🦐",
+     [("Shrimply (Countries)", "#101", 1, 3.0, "3/6")]),
 ]
 
 

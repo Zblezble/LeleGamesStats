@@ -781,6 +781,44 @@ def parse_all_games(text: str) -> list[dict]:
             "extra_url": None
         })
 
+    # 31. SHRIMPLY (Shrimply Countries #97 · 3/6 + heat row). Guess the daily
+    # country from clues in 6 tries: fewer guesses win and X/6 is a DNF (99).
+    # Capitals is a sibling daily, parsed as its own variant. The share's heat
+    # row breaks ties between equal guess counts — hotter misses mean the
+    # player got close sooner — so a solved run's rank adds a fraction below
+    # the next integer for the heat left on the table (⬜ < 🟨 < 🟧 < 🟥).
+    # A missing or inconsistent heat row falls back to the flat guess count.
+    for m in re.finditer(
+        r"Shrimply(?:\s+(Countries|Capitals))?\s+#(\d+)\s*·?\s*([1-6X])\s*/\s*6\b"
+        r"(?:\s*\n[^\S\n]*((?:[🐋⬜🟨🟧🟥🦐💀][^\S\n]*)+))?",
+        text, re.IGNORECASE
+    ):
+        mode, pid, score_ch, heat_row = m.group(1), m.group(2), m.group(3).upper(), m.group(4)
+        solved = 0 if score_ch == "X" else 1
+        tries = int(score_ch) if solved else 99
+        rank = float(tries)
+        if solved and heat_row:
+            emojis = re.findall("[🐋⬜🟨🟧🟥🦐💀]", heat_row)
+            if emojis and emojis[0] == "🐋":
+                emojis = emojis[1:]
+            # A win's row is its misses (hottest is closest) followed by 🦐.
+            heat = {"⬜": 0, "🟨": 1, "🟧": 2, "🟥": 3}
+            if (len(emojis) == tries and emojis[-1] == "🦐"
+                    and all(square in heat for square in emojis[:-1])):
+                misses = emojis[:-1]
+                total = 3 * len(misses)
+                if total:
+                    gap = total - sum(heat[square] for square in misses)
+                    rank += gap / (total + 1)
+        results.append({
+            "game": f"Shrimply ({mode.title()})" if mode else "Shrimply",
+            "puzzle_id": f"#{pid}",
+            "solved": solved,
+            "rank_score": rank,
+            "display_score": f"{score_ch}/6",
+            "extra_url": None
+        })
+
     if config.DISABLED_GAMES or config.DAILY_ROTATION_ENABLED:
         results = [r for r in results if games.is_game_enabled(r["game"])]
     return results

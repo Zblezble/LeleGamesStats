@@ -40,6 +40,7 @@ GAME_META = {
     "Physicsle": {"icon": "⚛️", "desc": "identify a physics phenomenon from 5 clues", "url": "https://daily-le.com/physicsle"},
     "PoopGuessr": {"icon": "💩", "desc": "identify the animal from five clues in 6 tries", "url": "https://poopguessr.com/"},
     "AtomixQuest": {"icon": "⚗️", "desc": "daily chemistry game, 4 rounds", "url": "https://atomixquest.com/"},
+    "Shrimply": {"icon": "🐋", "desc": "guess the daily country from clues in 6 tries", "url": "https://shrimply.andromeda-projects.com"},
 }
 
 
@@ -159,6 +160,7 @@ FIXED_ATTEMPT_GAMES = {
     "Somebodle": {"max_attempts": 6},
     "Physicsle": {"max_attempts": 5},
     "PoopGuessr": {"max_attempts": 6},
+    "Shrimply": {"max_attempts": 6},
     # Travle's native score is extra guesses, where +0 is a perfect run.
     "Travle": {"max_attempts": 14, "zero_is_best": True},
 }
@@ -391,7 +393,7 @@ def is_max_score(result: dict) -> bool:
 DIFFICULTY_GAMES = {
     "Wordle", "Worldle", "Flagle", "Regionle", "Mathle", "Trivmount", "Tradle", "Chessle", "History in Order",
     "Thursday Thirty", "Songless", "Songspot", "Centumth", "Majority", "Magnitudle",
-    "Somebodle", "Physicsle", "PoopGuessr", "AtomixQuest",
+    "Somebodle", "Physicsle", "PoopGuessr", "AtomixQuest", "Shrimply",
 }
 
 # First-guess games where hitting on attempt #1 triggers the optional prison mechanic.

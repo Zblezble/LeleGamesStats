@@ -212,6 +212,7 @@ class AttemptModelTests(unittest.TestCase):
             "Somebodle": 6,
             "Physicsle": 5,
             "PoopGuessr": 6,
+            "Shrimply": 6,
             "Travle": 14,
         }
         self.assertEqual(
@@ -360,14 +361,16 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Globle", "#2", 1, 5.0, "5 guesses")
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
-            # Discord caps autocomplete at 25 choices; with 30 chartable games
-            # the alphabetically last five appear once a prefix is typed.
+            # Discord caps autocomplete at 25 choices; with 31 chartable games
+            # the alphabetically last six appear once a prefix is typed.
             self.assertEqual(len(values), 25)
             self.assertNotIn("Worldle", values)
             self.assertNotIn("Wordle", values)
             self.assertNotIn("Trivmount", values)
             self.assertNotIn("Travle", values)
             self.assertNotIn("Tradle", values)
+            self.assertNotIn("Thursday Thirty", values)
+            self.assertIn("Shrimply", values)
             self.assertIn("AtomixQuest", values)
             self.assertIn("Physicsle", values)
             self.assertIn("PoopGuessr", values)
@@ -381,7 +384,6 @@ class AttemptModelTests(unittest.TestCase):
             self.assertIn("Roughly (Where from)", values)
             self.assertIn("Farflung", values)
             self.assertIn("Fermi", values)
-            self.assertIn("Thursday Thirty", values)
             self.assertIn("Plain", values)
             self.assertNotIn("Roughly (How big)", values)
             self.assertNotIn("Chessle (Medium)", values)

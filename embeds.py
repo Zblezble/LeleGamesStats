@@ -20,7 +20,7 @@ _RATIO_MEDIAN_GAMES = {
 }
 _ATTEMPT_MEDIAN_GAMES = {
     "Chessle", "Flagle", "Mathle", "Physicsle", "PoopGuessr", "Regionle",
-    "Somebodle", "Tradle", "Wordle", "Worldle",
+    "Shrimply", "Somebodle", "Tradle", "Wordle", "Worldle",
 }
 _GUESS_COUNT_MEDIAN_GAMES = {"Globle", "Metazooa", "Redactle"}
 _RATIO_DISPLAY = re.compile(r"^\s*(\d+|X)\s*/\s*([1-9]\d*)", re.IGNORECASE)

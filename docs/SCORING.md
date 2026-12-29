@@ -69,6 +69,7 @@ In the table below, **lower rank_score wins**. The table describes the stored le
 | **Fermi** | `multiplier + top rank % / 10000` | The final displayed error multiplier is authoritative and **lower is better**. The three question multipliers are supporting detail, not attempts to sum. A lower optional `top N%` crowd rank only breaks exact-multiplier ties; the small divisor keeps it from overriding a distinct native score. A posted final multiplier is a completed result. |
 | **Physicsle** | `tries` | Fewer revealed clues wins. `X/5` is a DNF (99). The blue correct-clue, black miss, and white unused-clue squares are presentation-only. |
 | **PoopGuessr** | `tries` | Fewer guesses wins. `X/6` is a DNF (99). The five-column class, diet, habitat, region, and size grid is presentation-only. |
+| **Shrimply** | `tries` + heat tiebreak | Fewer guesses win. `X/6` is a DNF (99). Equal guess counts are ordered by the share's heat row: hotter misses (🟥 > 🟧 > 🟨 > ⬜) mean the player got close sooner and rank slightly better. A missing or inconsistent heat row falls back to the flat guess count. The Capitals daily is a separate variant. |
 
 A compact summary of the typical guess-style games is: **fewer guesses / attempts wins**; the exact failure fallback varies by game (99, 999, or 10000).
 
