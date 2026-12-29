@@ -1,5 +1,8 @@
 """Game registry: icons, descriptions, links — and what's currently enabled."""
+import random
 import re
+
+from datetime import date, datetime
 
 import config
 
@@ -46,10 +49,90 @@ def game_available_on(name: str, weekday: int) -> bool:
     return True if days is None else weekday in days
 
 
-def is_game_enabled(game_name: str) -> bool:
-    """Whether ingest currently accepts this game (same prefix rule as parsing)."""
+def is_game_disabled(game_name: str) -> bool:
+    """Whether this game is permanently off via DISABLED_GAMES (prefix rule)."""
     folded = (game_name or "").strip().casefold()
-    return not any(folded.startswith(disabled) for disabled in config.DISABLED_GAMES)
+    return any(folded.startswith(disabled) for disabled in config.DISABLED_GAMES)
+
+
+def _canonical_base(folded_name: str) -> str:
+    """Longest registry name that prefixes the folded game name, else itself."""
+    matches = [name for name in GAME_META if folded_name.startswith(name.casefold())]
+    return max(matches, key=len) if matches else folded_name
+
+
+_WARNED_UNKNOWN_ROTATION: set[str] = set()
+
+
+def rotation_pool() -> list[str]:
+    """Canonical rotation-candidate names, in config order, deduped.
+
+    Unknown names are warned about once per process; games that are also
+    permanently disabled are skipped, because DISABLED_GAMES always wins.
+    """
+    pool, seen, unknown = [], set(), []
+    for entry in config.ROTATION_GAMES:
+        folded = entry.strip().casefold()
+        match = next((name for name in GAME_META if name.casefold() == folded), None)
+        if match is None:
+            if entry not in unknown:
+                unknown.append(entry)
+            continue
+        if match in seen or is_game_disabled(match):
+            continue
+        seen.add(match)
+        pool.append(match)
+    if set(unknown) - _WARNED_UNKNOWN_ROTATION:
+        _WARNED_UNKNOWN_ROTATION.update(unknown)
+        print(f"Warning: ignoring unknown ROTATION_GAMES entries: {', '.join(unknown)}")
+    return pool
+
+
+_ROTATION_EPOCH = date(2024, 1, 1)
+
+
+def daily_rotation_game(board_date: str | None = None) -> str | None:
+    """The one rotation game available on the given date (default: today).
+
+    Deterministic round-robin: each cycle shuffles the pool with the cycle
+    number as seed, so every game returns exactly once per cycle, picks are
+    stable across restarts, and past dates stay reproducible. If a new cycle
+    would start with the previous cycle's last pick, its order is rotated by
+    one so the same game never repeats on consecutive days.
+    """
+    if not config.DAILY_ROTATION_ENABLED:
+        return None
+    pool = rotation_pool()
+    if not pool:
+        return None
+    try:
+        parsed = datetime.strptime(board_date or config.today_str(), "%Y-%m-%d").date()
+    except ValueError:
+        return None
+    cycle, index = divmod((parsed - _ROTATION_EPOCH).days, len(pool))
+    order = list(pool)
+    random.Random(f"daily-rotation:{cycle}").shuffle(order)
+    previous = list(pool)
+    random.Random(f"daily-rotation:{cycle - 1}").shuffle(previous)
+    if order[0] == previous[-1]:
+        order.append(order.pop(0))
+    return order[index]
+
+
+def is_game_enabled(game_name: str) -> bool:
+    """Whether ingest accepts this game today (same prefix rule as parsing).
+
+    Disabled games never parse. Rotation games parse only on their rotation
+    day; every other game is always accepted.
+    """
+    if is_game_disabled(game_name):
+        return False
+    pool = rotation_pool() if config.DAILY_ROTATION_ENABLED else []
+    if pool:
+        base = _canonical_base((game_name or "").strip().casefold())
+        if base in pool and daily_rotation_game() != base:
+            return False
+    return True
 
 
 def get_game_meta(game_name: str) -> dict:

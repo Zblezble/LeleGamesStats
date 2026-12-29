@@ -1,0 +1,221 @@
+# -*- coding: utf-8 -*-
+"""Focused tests for the optional daily rotation of rotation-pool games.
+
+Run: python -X utf8 -m unittest tests.test_rotation -v
+Covers the deterministic round-robin pick, ingest gating on and off the
+rotation day, DISABLED_GAMES precedence, and the 🎲 notes in /missing and
+/games. The feature stays off unless DAILY_ROTATION_ENABLED is set.
+"""
+import os
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+os.environ.setdefault("DISCORD_BOT_TOKEN", "test-token")
+
+import commands  # noqa: E402
+import config  # noqa: E402
+import db  # noqa: E402
+import embeds  # noqa: E402
+import games  # noqa: E402
+from parsers import parse_all_games  # noqa: E402
+
+CHECKLIST_DATE = "2025-06-10"  # fixed Tuesday, far from the real wall clock
+
+
+def rotated_on(date_text: str, pool: list[str]) -> str:
+    """The game the deterministic round-robin assigns to date_text."""
+    with patch.object(config, "DAILY_ROTATION_ENABLED", True), \
+            patch.object(config, "ROTATION_GAMES", list(pool)):
+        return games.daily_rotation_game(date_text)
+
+
+class RotationPickTests(unittest.TestCase):
+    def setUp(self):
+        self.saved = (config.DAILY_ROTATION_ENABLED, config.ROTATION_GAMES,
+                      config.DISABLED_GAMES)
+        config.DAILY_ROTATION_ENABLED = True
+        config.ROTATION_GAMES = ["Centumth", "Songspot", "Trivmount"]
+        config.DISABLED_GAMES = set()
+
+    def tearDown(self):
+        (config.DAILY_ROTATION_ENABLED, config.ROTATION_GAMES,
+         config.DISABLED_GAMES) = self.saved
+
+    def test_feature_off_changes_nothing(self):
+        config.DAILY_ROTATION_ENABLED = False
+        self.assertIsNone(games.daily_rotation_game())
+        self.assertTrue(games.is_game_enabled("Centumth"))
+
+    def test_empty_pool_changes_nothing(self):
+        config.ROTATION_GAMES = []
+        self.assertIsNone(games.daily_rotation_game())
+        self.assertTrue(games.is_game_enabled("Centumth"))
+
+    def test_pick_is_deterministic_per_date(self):
+        self.assertEqual(games.daily_rotation_game("2026-07-01"),
+                         games.daily_rotation_game("2026-07-01"))
+
+    def test_round_robin_covers_each_game_once_per_cycle(self):
+        pool = ["Centumth", "Songspot", "Trivmount"]
+        picks = [rotated_on(f"2026-07-{day:02d}", pool) for day in (1, 2, 3)]
+        self.assertEqual(sorted(picks), sorted(pool), picks)
+        again = [rotated_on(f"2026-07-{day:02d}", pool) for day in (1, 2, 3)]
+        self.assertEqual(picks, again)  # stable across restarts
+
+    def test_no_consecutive_repeats_across_cycle_boundaries(self):
+        pool = ["Centumth", "Songspot", "Trivmount", "Krillion"]
+        picks = [rotated_on(f"2027-01-{day:02d}", pool) for day in range(1, 9)]
+        for previous, current in zip(picks, picks[1:]):
+            self.assertNotEqual(previous, current, (previous, current))
+
+    def test_unknown_entries_are_skipped(self):
+        config.ROTATION_GAMES = ["Centumth", "Bogus Game"]
+        self.assertEqual(games.rotation_pool(), ["Centumth"])
+        self.assertEqual(games.daily_rotation_game("2026-07-01"), "Centumth")
+
+    def test_disabled_games_never_rotate(self):
+        config.DISABLED_GAMES = {"centumth"}
+        self.assertNotIn("Centumth", games.rotation_pool())
+        self.assertFalse(games.is_game_enabled("Centumth"))
+
+
+class RotationGatingTests(unittest.TestCase):
+    def setUp(self):
+        self.saved = (config.DAILY_ROTATION_ENABLED, config.ROTATION_GAMES,
+                      config.DISABLED_GAMES, config.today_str)
+        config.DAILY_ROTATION_ENABLED = True
+        config.ROTATION_GAMES = ["Magnitudle", "Songspot"]
+        config.DISABLED_GAMES = set()
+
+    def tearDown(self):
+        (config.DAILY_ROTATION_ENABLED, config.ROTATION_GAMES,
+         config.DISABLED_GAMES, config.today_str) = self.saved
+
+    def test_only_the_rotated_game_is_enabled_that_day(self):
+        for day in ("2026-07-01", "2026-07-02"):
+            config.today_str = lambda day=day: day
+            pick = games.daily_rotation_game(day)
+            others = [name for name in ("Magnitudle", "Songspot") if name != pick]
+            self.assertTrue(games.is_game_enabled(pick), (day, pick))
+            for other in others:
+                self.assertFalse(games.is_game_enabled(other), (day, other))
+
+    def test_mode_suffix_follows_its_base_game(self):
+        magnitudle_day = next(day for day in (f"2026-07-{d:02d}" for d in range(1, 5))
+                              if games.daily_rotation_game(day) == "Magnitudle")
+        off_day = next(day for day in (f"2026-07-{d:02d}" for d in range(1, 5))
+                       if games.daily_rotation_game(day) != "Magnitudle")
+        config.today_str = lambda: magnitudle_day
+        self.assertTrue(games.is_game_enabled("Magnitudle (Size It Up)"))
+        config.today_str = lambda: off_day
+        self.assertFalse(games.is_game_enabled("Magnitudle (Size It Up)"))
+
+    def test_off_day_shares_are_ignored_like_disabled_games(self):
+        share = "Size It Up\n#98\nScore: 230/500"
+        magnitudle_day = next(day for day in (f"2026-07-{d:02d}" for d in range(1, 5))
+                              if games.daily_rotation_game(day) == "Magnitudle")
+        off_day = next(day for day in (f"2026-07-{d:02d}" for d in range(1, 5))
+                       if games.daily_rotation_game(day) != "Magnitudle")
+        config.today_str = lambda: magnitudle_day
+        self.assertEqual([r["game"] for r in parse_all_games(share)], ["Magnitudle (Size It Up)"])
+        config.today_str = lambda: off_day
+        self.assertEqual(parse_all_games(share), [])
+
+    def test_non_pool_games_always_parse(self):
+        config.today_str = lambda: "2026-07-01"
+        self.assertTrue(games.is_game_enabled("Wordle"))
+        self.assertEqual([r["game"] for r in parse_all_games("Wordle 1958 3/6")], ["Wordle"])
+
+
+class RotationSurfacesTests(unittest.TestCase):
+    def setUp(self):
+        self.saved = (config.DAILY_ROTATION_ENABLED, config.ROTATION_GAMES,
+                      config.DISABLED_GAMES, config.DB_PATH, config.today_str)
+        config.DAILY_ROTATION_ENABLED = True
+        config.ROTATION_GAMES = ["Maptap", "Wordle"]
+        config.DISABLED_GAMES = set()
+
+    def tearDown(self):
+        (config.DAILY_ROTATION_ENABLED, config.ROTATION_GAMES,
+         config.DISABLED_GAMES, config.DB_PATH, config.today_str) = self.saved
+
+    def test_catalog_line_notes(self):
+        meta = {"icon": "🎲", "desc": "daily puzzle", "url": "https://example.com"}
+        pool = {"Maptap", "Wordle"}
+        self.assertEqual(
+            commands._catalog_line("Maptap", meta, "Maptap", pool),
+            "🎲 **Maptap** · daily puzzle · [play](https://example.com) · 🎲 today's rotation",
+        )
+        self.assertEqual(
+            commands._catalog_line("Wordle", meta, "Maptap", pool),
+            "🎲 **Wordle** · daily puzzle · [play](https://example.com) · 🎲 daily rotation",
+        )
+        self.assertEqual(
+            commands._catalog_line("Eraly", meta, "Maptap", pool),
+            "🎲 **Eraly** · daily puzzle · [play](https://example.com)",
+        )
+
+    def test_checklist_lists_only_the_rotated_pool_game(self):
+        fd, path = tempfile.mkstemp(prefix="rotation_test_", suffix=".db")
+        os.close(fd)
+        config.DB_PATH = path
+        db.init_db()
+        config.today_str = lambda: CHECKLIST_DATE
+        saved_meta, saved_available = embeds.ACTIVE_GAME_META, embeds.game_available_on
+        embeds.ACTIVE_GAME_META = {
+            "Maptap": {"icon": "📍", "desc": "", "url": "https://maptap.gg/"},
+            "Wordle": {"icon": "🟩", "desc": "", "url": "https://www.nytimes.com/games/wordle"},
+            "Eraly": {"icon": "⏳", "desc": "", "url": "https://eraly.io"},
+        }
+        embeds.game_available_on = lambda _name, _weekday: True
+        try:
+            pick = games.daily_rotation_game(CHECKLIST_DATE)
+            self.assertIsNotNone(pick)
+            embed = embeds.build_missing_embed(user_id=1)
+            text = "\n".join(field.value or "" for field in embed.fields)
+            pool_other = next(name for name in ("Maptap", "Wordle") if name != pick)
+            self.assertIn(f"**{pick}**", text)
+            self.assertIn(" · 🎲 daily rotation", text)
+            self.assertNotIn(f"**{pool_other}**", text)
+            self.assertIn("**Eraly**", text)  # non-pool games keep their slot
+        finally:
+            embeds.ACTIVE_GAME_META, embeds.game_available_on = saved_meta, saved_available
+            config.DB_PATH, config.today_str = self.saved[3], self.saved[4]
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
+    def test_checklist_without_the_feature_is_unchanged(self):
+        fd, path = tempfile.mkstemp(prefix="rotation_test_", suffix=".db")
+        os.close(fd)
+        config.DB_PATH = path
+        db.init_db()
+        config.today_str = lambda: CHECKLIST_DATE
+        config.DAILY_ROTATION_ENABLED = False
+        saved_meta, saved_available = embeds.ACTIVE_GAME_META, embeds.game_available_on
+        embeds.ACTIVE_GAME_META = {
+            "Maptap": {"icon": "📍", "desc": "", "url": "https://maptap.gg/"},
+            "Wordle": {"icon": "🟩", "desc": "", "url": "https://www.nytimes.com/games/wordle"},
+        }
+        embeds.game_available_on = lambda _name, _weekday: True
+        try:
+            embed = embeds.build_missing_embed(user_id=1)
+            text = "\n".join(field.value or "" for field in embed.fields)
+            self.assertIn("**Maptap**", text)
+            self.assertIn("**Wordle**", text)
+            self.assertNotIn("🎲", text)
+        finally:
+            embeds.ACTIVE_GAME_META, embeds.game_available_on = saved_meta, saved_available
+            config.DB_PATH, config.today_str = self.saved[3], self.saved[4]
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
+
+if __name__ == "__main__":
+    unittest.main()

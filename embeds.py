@@ -11,7 +11,8 @@ import discord
 import config
 import db
 import difficulty
-from games import ACTIVE_GAME_META, game_available_on, get_game_icon, is_game_enabled, is_ranked_result
+from games import (ACTIVE_GAME_META, daily_rotation_game, game_available_on,
+                   get_game_icon, is_game_disabled, is_game_enabled, is_ranked_result)
 
 _RATIO_MEDIAN_GAMES = {
     "AtomixQuest", "Centumth", "History in Order", "Magnitudle", "Majority",
@@ -741,7 +742,8 @@ def build_activity_embed(days: int = 30) -> discord.Embed | None:
     stats: dict[str, dict] = {}
     for board_date, game, uid in rows:
         base = (game or "").split(" (", 1)[0]
-        if not is_game_enabled(base):
+        # Rotation days must not erase a game's historical participation.
+        if is_game_disabled(base):
             continue
         rec = stats.setdefault(base, {"players": set(), "days": set(), "results": 0})
         rec["players"].add(uid)
@@ -836,10 +838,17 @@ def build_missing_embed(user_id: int) -> discord.Embed:
             if game.startswith(key):
                 played.setdefault(key, dscore)
 
-    # Scheduled games (e.g. Thursday Thirty) only count as "missing" on their play days
+    # Scheduled games (e.g. Thursday Thirty) only count as "missing" on their play days;
+    # the daily rotation game counts only on its rotation day and gets a 🎲 note.
     weekday = datetime.strptime(board_date, "%Y-%m-%d").weekday()
-    missing = [k for k in ACTIVE_GAME_META if k not in played and game_available_on(k, weekday)]
-    available_today = sum(1 for k in ACTIVE_GAME_META if game_available_on(k, weekday))
+    rotated = daily_rotation_game(board_date)
+    missing = [k for k in ACTIVE_GAME_META
+               if k not in played and game_available_on(k, weekday) and is_game_enabled(k)]
+    available_today = sum(1 for k in ACTIVE_GAME_META
+                          if game_available_on(k, weekday) and is_game_enabled(k))
+
+    def rotation_note(name: str) -> str:
+        return " · 🎲 daily rotation" if name == rotated else ""
 
     embed = discord.Embed(
         title=f"Today's checklist · {config.date_label(board_date)}",
@@ -855,13 +864,13 @@ def build_missing_embed(user_id: int) -> discord.Embed:
         missing_names = sorted(missing, key=str.casefold)
         lines = [
             f"{ACTIVE_GAME_META[name]['icon']} **{name}**"
-            f" · [play]({ACTIVE_GAME_META[name]['url']})"
+            f" · [play]({ACTIVE_GAME_META[name]['url']}){rotation_note(name)}"
             for name in missing_names
         ]
         candidates.extend(_checklist_fields(f"To play · {len(missing)}", lines))
     if played:
         played_names = sorted(played, key=str.casefold)
-        lines = [f"{ACTIVE_GAME_META[name]['icon']} **{name}** · {played[name]}"
+        lines = [f"{ACTIVE_GAME_META[name]['icon']} **{name}** · {played[name]}{rotation_note(name)}"
                  for name in played_names]
         candidates.extend(_checklist_fields(f"Done · {len(played)}", lines))
     # One call keeps both sections inside the same field-count/total-size budget.

@@ -17,8 +17,9 @@ from datetime import date, datetime, timedelta
 import csv
 
 from games import (ACTIVE_GAME_META, FIXED_ATTEMPT_GAMES, GUESS_CHART_GAMES,
-                   SCORE_CHART_GAMES, fixed_attempt_family, get_game_icon,
-                   guess_chart_family, is_game_enabled, score_chart_family)
+                   SCORE_CHART_GAMES, daily_rotation_game, fixed_attempt_family,
+                   get_game_icon, guess_chart_family, is_game_disabled,
+                   rotation_pool, score_chart_family)
 
 
 @app_commands.describe(
@@ -178,10 +179,13 @@ def build_all_time_stats_embed(target_id: int, target_name: str) -> discord.Embe
 
 
 async def _chart_game_autocomplete(_interaction, current: str):
-    """Offer supported chart families; variants are resolved from history."""
-    names = {name for name in FIXED_ATTEMPT_GAMES if is_game_enabled(name)}
-    names.update(name for name in SCORE_CHART_GAMES if is_game_enabled(name))
-    names.update(name for name in GUESS_CHART_GAMES if is_game_enabled(name))
+    """Offer supported chart families; variants are resolved from history.
+
+    Rotation days must not hide a game's historical charts.
+    """
+    names = {name for name in FIXED_ATTEMPT_GAMES if not is_game_disabled(name)}
+    names.update(name for name in SCORE_CHART_GAMES if not is_game_disabled(name))
+    names.update(name for name in GUESS_CHART_GAMES if not is_game_disabled(name))
     matches = [name for name in sorted(names, key=str.casefold)
                if current.casefold() in name.casefold()]
     return [app_commands.Choice(name=name, value=name) for name in matches[:25]]
@@ -512,18 +516,29 @@ async def undo(interaction: discord.Interaction):
     )
 
 
+def _catalog_line(name: str, meta: dict, rotated: str | None, pool: set[str]) -> str:
+    """One /games catalog row; rotation games carry a 🎲 note."""
+    note = ""
+    if name in pool:
+        note = " · 🎲 today's rotation" if name == rotated else " · 🎲 daily rotation"
+    return f"{meta['icon']} **{name}** · {meta['desc']} · [play]({meta['url']}){note}"
+
+
 async def games(interaction: discord.Interaction):
     lines = []
     active_games = sorted(ACTIVE_GAME_META.items(), key=lambda item: item[0].casefold())
+    rotated = daily_rotation_game()
+    pool = set(rotation_pool())
     for name, meta in active_games:
-        lines.append(f"{meta['icon']} **{name}** · {meta['desc']} · [play]({meta['url']})")
+        lines.append(_catalog_line(name, meta, rotated, pool))
 
     embed = discord.Embed(
         title=f"Supported games · {len(ACTIVE_GAME_META)}",
         # description allows 4096 chars; a single field would cap at 1024
         description="\n".join(lines)
         + "\n\nAll games reset at midnight, your local time. "
-        "Redactle resets at 17:00.",
+        "Redactle resets at 17:00. 🎲 games take turns as the daily rotation "
+        "and are only playable on their day.",
         color=0x64748B
     )
     await interaction.response.send_message(embed=embed, ephemeral=True)

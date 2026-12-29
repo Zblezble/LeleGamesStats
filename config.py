@@ -7,6 +7,8 @@ Set these as environment variables before running:
                       (optional; defaults to the server's local time)
   DISABLED_GAMES    - comma-separated game names to ignore, e.g. "Wordle"
                       (optional; everything is enabled by default)
+  DAILY_ROTATION_ENABLED - set to 1/true/yes/on to bring back one game per day
+  ROTATION_GAMES    - comma-separated games for the daily rotation pool
   DEBUG_LOG         - set to 1 to dump every ingested message to the console
                       (or run `python main.py --debug`)
 """
@@ -19,6 +21,11 @@ SCORE_CHANNEL_ID = int(os.getenv("SCORE_CHANNEL_ID", "0")) or None
 DB_PATH = "scores.db"
 
 DISABLED_GAMES = {g.strip().lower() for g in os.getenv("DISABLED_GAMES", "").split(",") if g.strip()}
+
+# Optional daily rotation: one ROTATION_GAMES entry comes back per day (round-robin).
+# Disabled games stay permanently off; DISABLED_GAMES wins over the rotation pool.
+DAILY_ROTATION_ENABLED = os.getenv("DAILY_ROTATION_ENABLED", "").strip().lower() in {"1", "true", "yes", "on"}
+ROTATION_GAMES = [g.strip() for g in os.getenv("ROTATION_GAMES", "").split(",") if g.strip()]
 
 try:
     from zoneinfo import ZoneInfo

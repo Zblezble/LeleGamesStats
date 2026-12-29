@@ -22,6 +22,7 @@ flowchart LR
 - Renders compact Unicode charts for recent performance and adds a trend indicator based on historical percentiles.
 - Provides an ephemeral daily checklist, alphabetized game catalog, CSV export, and self-serve or moderator corrections.
 - Can optionally apply a first-attempt “prison” penalty in selected games; this affects daily points only, not the stored result.
+- Optional daily rotation: one game from `ROTATION_GAMES` comes back each day on a no-repeat round-robin schedule. `/games` and `/missing` mark it with 🎲.
 
 ## Quick start
 
@@ -89,6 +90,8 @@ On startup, the bot initializes `scores.db`, syncs slash commands, and prints it
 | `SCORE_CHANNEL_ID` | Strongly recommended | Unset | Numeric ID of the results channel. When unset, message ingestion watches every guild text channel the bot can see. |
 | `BOT_TZ` | Recommended | Server-local time | IANA timezone used for daily board dates, for example `Europe/Warsaw`. Invalid values fall back to server-local time. |
 | `DISABLED_GAMES` | No | Empty | Comma-separated game prefixes to ignore, for example `Wordle,Chessle`. Disabled games are hidden from `/games` and `/missing`. |
+| `DAILY_ROTATION_ENABLED` | No | Disabled | Set to `1`, `true`, `yes`, or `on` to enable the daily rotation of `ROTATION_GAMES`. |
+| `ROTATION_GAMES` | No | Empty | Comma-separated games that are off except on their rotation day, for example `Centumth,Songspot`. Each returns one at a time in a shuffled no-repeat cycle; games also listed in `DISABLED_GAMES` stay permanently off. |
 | `PRISON_ENABLED` | No | Disabled | Set to `1`, `true`, `yes`, or `on` to enable the optional first-attempt prison penalty. See [Scoring](docs/SCORING.md). |
 | `DEBUG_LOG` | No | Disabled | Any non-empty value enables console diagnostics. `python main.py --debug` also enables it. |
 

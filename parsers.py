@@ -5,6 +5,7 @@ import math
 import re
 
 import config
+import games
 
 # Farflung rarity names, from least to most valuable. A miss is a valid pin
 # result worth zero km, but is never the "best tip". The index only provides a
@@ -780,7 +781,6 @@ def parse_all_games(text: str) -> list[dict]:
             "extra_url": None
         })
 
-    if config.DISABLED_GAMES:
-        results = [r for r in results
-                   if not any(r["game"].lower().startswith(d) for d in config.DISABLED_GAMES)]
+    if config.DISABLED_GAMES or config.DAILY_ROTATION_ENABLED:
+        results = [r for r in results if games.is_game_enabled(r["game"])]
     return results
