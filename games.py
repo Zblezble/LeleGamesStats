@@ -34,6 +34,7 @@ GAME_META = {
     "Farflung": {"icon": "🛰️", "desc": "daily five-pin geography expedition", "url": "https://farflung.game/"},
     "Fermi": {"icon": "🧪", "desc": "three daily estimation questions, lowest error wins", "url": "https://fermi.gg"},
     "Krillion": {"icon": "🦐", "desc": "seven daily rare-answer prompts", "url": "https://krillion.io/"},
+    "Ponor": {"icon": "🤿", "desc": "seven daily rare-answer prompts in Czech", "url": "https://ponor.cz/"},
     "Eraly": {"icon": "⏳", "desc": "daily historical time-travel quiz", "url": "https://eraly.io"},
     "Somebodle": {"icon": "👤", "desc": "guess the daily historical figure in 6 tries", "url": "https://somebodle.andromeda-projects.com"},
     "Plain": {"icon": "🛩️", "desc": "Jetish: seven daily number targets", "url": "https://jetish.com"},
@@ -234,6 +235,11 @@ SCORE_CHART_GAMES = {
     # Krillion's total depth score is primary; higher means rarer/deeper.
     "Krillion": {
         "renderer": "scaled_score", "max_score": 700, "unit": "pts",
+        "fixed_axis": True, "axis_label": "Depth (higher = better)",
+    },
+    # Ponor is the Czech Krillion variant; its native score unit is ``b``.
+    "Ponor": {
+        "renderer": "scaled_score", "max_score": 700, "unit": "b",
         "fixed_axis": True, "axis_label": "Depth (higher = better)",
     },
     # Eraly's travel score is out of 700; higher means closer historical answers.

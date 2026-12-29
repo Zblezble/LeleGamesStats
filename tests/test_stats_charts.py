@@ -362,8 +362,8 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Globle", "#2", 1, 5.0, "5 guesses")
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
-            # Discord caps autocomplete at 25 choices; with 34 chartable games
-            # the alphabetically last nine appear once a prefix is typed.
+            # Discord caps autocomplete at 25 choices; with 35 chartable games
+            # the alphabetically last ten appear once a prefix is typed.
             self.assertEqual(len(values), 25)
             self.assertNotIn("Worldle", values)
             self.assertNotIn("Wordle", values)
@@ -391,6 +391,7 @@ class AttemptModelTests(unittest.TestCase):
             self.assertIn("Farflung", values)
             self.assertIn("Fermi", values)
             self.assertIn("Plain", values)
+            self.assertIn("Ponor", values)
             self.assertNotIn("Roughly (How big)", values)
             self.assertNotIn("Chessle (Medium)", values)
             self.assertNotIn("Magnitudle (Size It Up)", values)
@@ -401,6 +402,8 @@ class AttemptModelTests(unittest.TestCase):
             self.assertEqual([c.value for c in prefixed], ["Shellennium"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "poop"))
             self.assertEqual([c.value for c in prefixed], ["PoopGuessr"])
+            prefixed = asyncio.run(commands._chart_game_autocomplete(None, "pon"))
+            self.assertEqual([c.value for c in prefixed], ["Ponor"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "atom"))
             self.assertEqual([c.value for c in prefixed], ["AtomixQuest"])
         finally:
@@ -595,6 +598,7 @@ class AttemptModelTests(unittest.TestCase):
             "Roughly (Where from)": "scaled_score",
             "Farflung": "scaled_score",
             "Krillion": "scaled_score",
+            "Ponor": "scaled_score",
             "Eraly": "scaled_score",
             "Plain": "scaled_score",
             "Fermi": "scaled_score",
@@ -640,6 +644,11 @@ class AttemptModelTests(unittest.TestCase):
             stats_charts.score_chart_meta("Krillion")["max_score"], 700)
         self.assertTrue(
             stats_charts.score_chart_meta("Krillion").get("fixed_axis"))
+        self.assertEqual(
+            stats_charts.score_chart_meta("Ponor")["max_score"], 700)
+        self.assertEqual(stats_charts.score_chart_meta("Ponor")["unit"], "b")
+        self.assertTrue(
+            stats_charts.score_chart_meta("Ponor").get("fixed_axis"))
         self.assertEqual(
             stats_charts.score_chart_meta("Eraly")["max_score"], 700)
         self.assertTrue(
@@ -951,6 +960,41 @@ class AttemptModelTests(unittest.TestCase):
             self.assertEqual(
                 stats_charts.summarize_scaled_scores(results, unit="pts"),
                 "Played: 3/3 days\nAvg: 250 pts\nBest: 450 pts",
+            )
+        finally:
+            cleanup(old_path, old_today, path)
+
+    def test_ponor_uses_native_b_scores_on_fixed_axis(self):
+        old_path, old_today, path = fresh_db("2026-11-18")
+        try:
+            add_score("2026-11-15", 1, "Alice", "Ponor", "#62", 1,
+                      -275.0, "275 b")
+            add_score("2026-11-16", 1, "Alice", "Ponor", "#63", 1,
+                      -450.0, "450 b")
+            add_score("2026-11-17", 1, "Alice", "Ponor", "#64", 1,
+                      0.0, "0 b")
+            results = stats_charts.load_scores(1, "Ponor", day(15), day(17))
+            self.assertEqual(results, [
+                scored(day(15), 275, None),
+                scored(day(16), 450, None),
+                scored(day(17), 0, None),
+            ])
+            resolved, variants = stats_charts.resolve_chart_game(
+                1, "Ponor", day(15), day(17))
+            self.assertEqual((resolved, variants), ("Ponor", []))
+
+            chart = stats_charts.render_scaled_score_chart(
+                results, 700, day(15), day(17), title="Ponor",
+                unit="b", fixed_axis=True,
+                axis_label="Depth (higher = better)",
+            )
+            lines = chart.splitlines()
+            self.assertEqual(lines[1], "Depth (higher = better)")
+            self.assertEqual(lines[3], "700 │")
+            self.assertNotIn("🐟", chart)  # emoji row never appears in the chart
+            self.assertEqual(
+                stats_charts.summarize_scaled_scores(results, unit="b"),
+                "Played: 3/3 days\nAvg: 241.7 b\nBest: 450 b",
             )
         finally:
             cleanup(old_path, old_today, path)

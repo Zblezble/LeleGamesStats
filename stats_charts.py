@@ -34,6 +34,7 @@ _DNF_DISPLAY = re.compile(r"^(?:dnf|x\s*/\s*([1-9]\d*))$", re.IGNORECASE)
 _NUMBER_TEXT = r"\d[\d,]*"
 _SCORE_RATIO = re.compile(rf"^({_NUMBER_TEXT})\s*/\s*({_NUMBER_TEXT})")
 _SCORE_POINTS = re.compile(rf"^({_NUMBER_TEXT})\s*pts(?:\s*\([^)]*\))?$", re.IGNORECASE)
+_PONOR_SCORE = re.compile(rf"^({_NUMBER_TEXT})\s*b$", re.IGNORECASE)
 _REDACTLE_SCORE = re.compile(r"^(\d+)g(?:,\s*(\d+)h)?(?:\s*\(|$)", re.IGNORECASE)
 # City2City: "24h 45m (fastest 20h 05m)" — the fastest bracket is optional.
 _C2C_SCORE = re.compile(r"^(?:(\d+)\s*h\s+)?(\d{1,2})\s*m\b", re.IGNORECASE)
@@ -343,10 +344,12 @@ def _score_from_row(day: date, solved: object, display_score: str | None,
             return DailyScore(day, "score", score, maximum)
         return None
 
-    if games.score_chart_family(game_name) == "Krillion":
+    family = games.score_chart_family(game_name)
+    if family in {"Krillion", "Ponor"}:
         if solved == 0:
             return DailyScore(day, "dnf", None, None, None)
-        points = _SCORE_POINTS.match(display)
+        pattern = _PONOR_SCORE if family == "Ponor" else _SCORE_POINTS
+        points = pattern.match(display)
         if not points:
             return None
         score = number(points.group(1))

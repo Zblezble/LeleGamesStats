@@ -643,6 +643,23 @@ def parse_all_games(text: str, board_date: str | None = None) -> list[dict]:
             "extra_url": None
         })
 
+    # 23b. PONOR (Ponor #62 🤿\n275 b). Czech variant of Krillion: the final
+    # score in ``b`` is authoritative, higher rarity points win, and a completed
+    # zero is valid. The sea-emoji row is presentation-only.
+    for m in re.finditer(
+        r"Ponor\s+#(\d+)\s*🤿\s*(\d{1,3})\s*b\b",
+        text, re.IGNORECASE
+    ):
+        pid, pts = m.group(1), int(m.group(2))
+        results.append({
+            "game": "Ponor",
+            "puzzle_id": f"#{pid}",
+            "solved": 1,
+            "rank_score": float(-pts),
+            "display_score": f"{pts} b",
+            "extra_url": None
+        })
+
     # 24. ERALY (Eraly #46 · I travelled to 1709 AD / ▰▰▰... 355/700).
     # The final score is the only authoritative result; the progress squares and
     # emoji row are presentation-only. Higher travel scores mean closer answers,

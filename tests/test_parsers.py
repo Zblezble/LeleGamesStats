@@ -354,6 +354,17 @@ CASES = [
      "Krillion #139 🦐\n0\n\n🐟🐟🐟🐟🐟🐟🐟",
      [("Krillion", "#139", 1, "0 pts")]),
 
+    ("ponor",
+     "Ponor #62 🤿\n275 b\n\n🐟🦈🐟🫧🐟🐟🐙\n\n"
+     "Hraj taky 👉 ponor.cz/?z=s&od=0dtqnms0es",
+     [("Ponor", "#62", 1, "275 b")]),
+    ("ponor compact score",
+     "Ponor #63 🤿700 b\n\n🐟🦈🐟🫧🐟🐟🐙",
+     [("Ponor", "#63", 1, "700 b")]),
+    ("ponor zero is completed",
+     "Ponor #64 🤿\n0 b\n\n🐟🐟🐟🫧🐟🐟🐟",
+     [("Ponor", "#64", 1, "0 b")]),
+
     ("eraly",
      "Eraly #46 · I travelled to 1709 AD▰▰▰▰▰▱▱▱▱▱ 355/700\n"
      "🟦🟩🟧🟩🟩🟧🟧\nhttps://eraly.io",
@@ -624,6 +635,7 @@ CASES = [
     ("banter about shrimply", "shrimply today was rough", []),
     ("banter about shellennium", "shellennium shell-shocked me", []),
     ("banter about wormillion", "wormillion was deep today", []),
+    ("banter about ponor", "ponor was deep today", []),
     ("banter about city2city", "city2city was brutal today", []),
     ("trivmount chat mention", "hey did you play Trivmount #40 guys", []),
 ]
@@ -662,6 +674,10 @@ RANK_CASES = [
     ("krillion ranks final score higher-is-better",
      "Krillion #137 🦐\n300\n\n🐟🐟🦑🐟🦑🐟🦑",
      [("Krillion", "#137", 1, -300.0, "300 pts")]),
+    ("ponor ranks final score higher-is-better",
+     "Ponor #62 🤿\n275 b\n\n🐟🦈🐟🫧🐟🐟🐙\n\n"
+     "Hraj taky 👉 ponor.cz/?z=s&od=0dtqnms0es",
+     [("Ponor", "#62", 1, -275.0, "275 b")]),
     ("eraly ranks final score higher-is-better",
      "Eraly #46 · I travelled to 1709 AD▰▰▰▰▰▱▱▱▱▱ 355/700\n"
      "🟦🟩🟧🟩🟩🟧🟧",
