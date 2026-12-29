@@ -12,6 +12,7 @@ All commands are guild-only. If `SCORE_CHANNEL_ID` is configured, slash commands
 | `/stats` | Show all-time stats or a recent game-history chart. | Public all-time embed; game charts private unless `public` is true. |
 | `/missing` | Show your remaining games for today. | Private embed. |
 | `/games` | List enabled games alphabetically. | Private embed. |
+| `/rotation` | Preview the upcoming daily-rotation order. | Private embed. |
 | `/week` | Show the last seven days’ recap. | Public embed. |
 | `/activity` | Show group participation per game over the last 30 days. | Private embed. |
 | `/wrap` | Post an available daily wrap. | Public wrap; private confirmation. |
@@ -99,6 +100,15 @@ Shows an ephemeral personal checklist for today’s configured results channel d
 Lists enabled games alphabetically with icons, short descriptions, and play links. Disabled games are omitted.
 
 The footer notes that most games reset at midnight in the viewer’s local time and that Redactle resets at 17:00.
+
+## `/rotation`
+
+Shows an ephemeral preview of the upcoming daily-rotation schedule, starting today.
+
+- One line per day with the date, game icon, and game name.
+- The preview covers at least 14 days, or one line per pool game when the pool is larger.
+- The order comes from the same deterministic picker used by ingest and `/missing`.
+- If rotation is disabled or `ROTATION_GAMES` has no valid entries, the command explains that privately.
 
 ## `/week`
 

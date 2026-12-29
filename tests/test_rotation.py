@@ -3,9 +3,11 @@
 
 Run: python -X utf8 -m unittest tests.test_rotation -v
 Covers the deterministic round-robin pick, ingest gating on and off the
-rotation day, DISABLED_GAMES precedence, and the 🎲 notes in /missing and
-/games. The feature stays off unless DAILY_ROTATION_ENABLED is set.
+rotation day, DISABLED_GAMES precedence, the 🎲 notes in /missing and
+/games, and the ephemeral /rotation schedule. The feature stays off unless
+DAILY_ROTATION_ENABLED is set.
 """
+import asyncio
 import os
 import sys
 import tempfile
@@ -23,6 +25,21 @@ import games  # noqa: E402
 from parsers import parse_all_games  # noqa: E402
 
 CHECKLIST_DATE = "2025-06-10"  # fixed Tuesday, far from the real wall clock
+
+
+class FakeResponse:
+    def __init__(self):
+        self.calls = []
+
+    async def send_message(self, *args, **kwargs):
+        if args:
+            kwargs["content"] = args[0]
+        self.calls.append(kwargs)
+
+
+class FakeInteraction:
+    def __init__(self):
+        self.response = FakeResponse()
 
 
 def rotated_on(date_text: str, pool: list[str]) -> str:
@@ -243,6 +260,57 @@ class RotationSurfacesTests(unittest.TestCase):
                 os.remove(path)
             except OSError:
                 pass
+
+
+class RotationCommandTests(unittest.TestCase):
+    def setUp(self):
+        self.saved = (config.DAILY_ROTATION_ENABLED, config.ROTATION_GAMES,
+                      config.DISABLED_GAMES, config.today_str)
+        config.DAILY_ROTATION_ENABLED = True
+        config.ROTATION_GAMES = ["Maptap", "Wordle"]
+        config.DISABLED_GAMES = set()
+        config.today_str = lambda: CHECKLIST_DATE
+
+    def tearDown(self):
+        (config.DAILY_ROTATION_ENABLED, config.ROTATION_GAMES,
+         config.DISABLED_GAMES, config.today_str) = self.saved
+
+    def test_rotation_command_is_ephemeral_and_lists_schedule(self):
+        interaction = FakeInteraction()
+        asyncio.run(commands.rotation(interaction))
+        self.assertEqual(len(interaction.response.calls), 1)
+        call = interaction.response.calls[0]
+        self.assertTrue(call["ephemeral"])
+        embed = call["embed"]
+        self.assertIn("Daily rotation", embed.title)
+        lines = embed.description.splitlines()
+        self.assertEqual(
+            len(lines),
+            max(commands.ROTATION_PREVIEW_DAYS, len(config.ROTATION_GAMES)),
+        )
+        today_game = games.daily_rotation_game(CHECKLIST_DATE)
+        self.assertIn("Today", lines[0])
+        self.assertIn(today_game, lines[0])
+        self.assertIn(games.get_game_icon(today_game), lines[0])
+        self.assertIn("Tomorrow", lines[1])
+        self.assertIn(games.daily_rotation_game("2025-06-11"), lines[1])
+        self.assertIn("2 games in the pool", embed.footer.text)
+
+    def test_rotation_command_handles_disabled_or_empty_pool(self):
+        config.DAILY_ROTATION_ENABLED = False
+        interaction = FakeInteraction()
+        asyncio.run(commands.rotation(interaction))
+        call = interaction.response.calls[0]
+        self.assertTrue(call["ephemeral"])
+        self.assertIn("disabled", call["content"].lower())
+
+        config.DAILY_ROTATION_ENABLED = True
+        config.ROTATION_GAMES = []
+        interaction = FakeInteraction()
+        asyncio.run(commands.rotation(interaction))
+        call = interaction.response.calls[0]
+        self.assertTrue(call["ephemeral"])
+        self.assertIn("no valid games", call["content"])
 
 
 if __name__ == "__main__":

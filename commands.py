@@ -544,6 +544,60 @@ async def games(interaction: discord.Interaction):
     await interaction.response.send_message(embed=embed, ephemeral=True)
 
 
+ROTATION_PREVIEW_DAYS = 14
+
+
+def _rotation_schedule(start_date: str, days: int) -> list[tuple[str, str]]:
+    """Return ``(board_date, game)`` for each day in the preview window."""
+    start = datetime.strptime(start_date, "%Y-%m-%d").date()
+    schedule = []
+    for offset in range(days):
+        day = (start + timedelta(days=offset)).isoformat()
+        game = daily_rotation_game(day)
+        if game is not None:
+            schedule.append((day, game))
+    return schedule
+
+
+async def rotation(interaction: discord.Interaction):
+    """Show the upcoming daily-rotation order, privately."""
+    if not config.DAILY_ROTATION_ENABLED:
+        await interaction.response.send_message(
+            "Daily rotation is disabled. Set `DAILY_ROTATION_ENABLED=1` and "
+            "`ROTATION_GAMES` to use it.",
+            ephemeral=True,
+        )
+        return
+    pool = rotation_pool()
+    if not pool:
+        await interaction.response.send_message(
+            "Daily rotation is enabled, but `ROTATION_GAMES` has no valid games.",
+            ephemeral=True,
+        )
+        return
+
+    days = max(ROTATION_PREVIEW_DAYS, len(pool))
+    schedule = _rotation_schedule(config.today_str(), days)
+    lines = []
+    for index, (day, game) in enumerate(schedule):
+        label = config.date_label(day)
+        if index == 0:
+            label = f"Today · {label}"
+        elif index == 1:
+            label = f"Tomorrow · {label}"
+        lines.append(f"**{label}** — {get_game_icon(game)} {game}")
+
+    embed = discord.Embed(
+        title=f"🎲 Daily rotation · next {len(schedule)} days",
+        description="\n".join(lines),
+        color=0x64748B,
+    )
+    embed.set_footer(
+        text=f"{len(pool)} games in the pool · one per day · reshuffled each cycle"
+    )
+    await interaction.response.send_message(embed=embed, ephemeral=True)
+
+
 async def wrap(interaction: discord.Interaction):
     """Post the oldest currently unwrapped recent day, without spamming repeats."""
     status, day = await handlers.post_or_backfill_wrap(interaction.channel)
@@ -626,6 +680,7 @@ def register(bot):
     bot.tree.command(name="forfeit", description="Record a DNF for a game you can't finish today")(forfeit)
     bot.tree.command(name="remove", description="Remove a score entry (requires Manage Messages)")(remove_entry)
     bot.tree.command(name="games", description="List supported games with descriptions and links")(games)
+    bot.tree.command(name="rotation", description="See the upcoming daily rotation order")(rotation)
     bot.tree.command(name="layout_switch", description="Toggle today's board between compact (3 per row) and wide (one line per game)")(layout_switch)
     bot.tree.command(name="wrap", description="Post yesterday's wrap if it hasn't already been posted")(wrap)
     bot.tree.command(name="week", description="Weekly recap: standings, activity and game difficulty")(weekly)

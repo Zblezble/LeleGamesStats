@@ -22,7 +22,7 @@ flowchart LR
 - Renders compact Unicode charts for recent performance and adds a trend indicator based on historical percentiles.
 - Provides an ephemeral daily checklist, alphabetized game catalog, CSV export, and self-serve or moderator corrections.
 - Can optionally apply a first-attempt “prison” penalty in selected games; this affects daily points only, not the stored result.
-- Optional daily rotation: one game from `ROTATION_GAMES` comes back each day on a no-repeat round-robin schedule. `/games` and `/missing` mark it with 🎲.
+- Optional daily rotation: one game from `ROTATION_GAMES` comes back each day on a no-repeat round-robin schedule. `/games` and `/missing` mark it with 🎲, and `/rotation` previews the upcoming order.
 
 ## Quick start
 
@@ -109,6 +109,7 @@ Reposting a result for the same `(date, player, game, puzzle)` replaces the earl
 | `/h2h` | Head-to-head record across shared puzzle results. | Public. |
 | `/missing` | Personal checklist of today’s available games. | Private. |
 | `/games` | Alphabetized catalog of enabled games with links. | Private. |
+| `/rotation` | Upcoming daily-rotation schedule, one game per day. | Private. |
 | `/week` | Seven-day recap with turnout, weekly points, and difficulty. | Public. |
 | `/activity` | Group participation per game over the last 30 days, to spot quiet games. | Private. |
 | `/wrap` | Posts the first available unwrapped day in the trailing week. | Public wrap; private confirmation. |
