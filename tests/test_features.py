@@ -122,6 +122,55 @@ def test_weekly_sums_daily_podiums_without_phantom_competition():
         cleanup(old_path, path)
 
 
+def test_week_command_acknowledges_before_building_recap():
+    """A slow weekly recap must not lose the interaction to Discord's 3s timeout."""
+    events = []
+    sentinel = object()
+
+    class FakeResponse:
+        async def defer(self, ephemeral=False):
+            events.append(("defer", ephemeral))
+
+        async def send_message(self, *args, **kwargs):
+            raise AssertionError("weekly must use followup after deferring")
+
+    class FakeFollowup:
+        async def send(self, *args, **kwargs):
+            events.append(("followup", args, kwargs))
+
+    class FakeInteraction:
+        def __init__(self):
+            self.response = FakeResponse()
+            self.followup = FakeFollowup()
+
+    old_builder = embeds.build_weekly_embed
+
+    def fake_builder():
+        events.append(("build",))
+        return sentinel
+
+    def empty_builder():
+        events.append(("build",))
+        return None
+
+    try:
+        embeds.build_weekly_embed = fake_builder
+        asyncio.run(commands.weekly(FakeInteraction()))
+        assert [event[0] for event in events] == ["defer", "build", "followup"], events
+        assert events[0][1] is False, events  # the recap itself stays public
+        assert events[2][2]["embed"] is sentinel, events
+        assert "ephemeral" not in events[2][2], events
+
+        events.clear()
+        embeds.build_weekly_embed = empty_builder
+        asyncio.run(commands.weekly(FakeInteraction()))
+        assert [event[0] for event in events] == ["defer", "build", "followup"], events
+        assert events[2][1] == ("No scores logged in the last seven days.",), events
+        assert events[2][2]["ephemeral"] is True, events
+    finally:
+        embeds.build_weekly_embed = old_builder
+
+
 def test_ack_preserves_the_actual_result():
     """Missing placement information must not replace a real result with DNF."""
     solo = handlers._format_ack_game(
@@ -231,6 +280,7 @@ def test_all_time_stats_paginate_long_game_list():
 if __name__ == "__main__":
     test_forfeit_requires_an_existing_entry()
     test_weekly_sums_daily_podiums_without_phantom_competition()
+    test_week_command_acknowledges_before_building_recap()
     test_ack_preserves_the_actual_result()
     test_named_regionle_special_keeps_base_game_policies()
     test_games_command_lists_games_alphabetically()

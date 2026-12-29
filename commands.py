@@ -1,4 +1,5 @@
 """Slash commands. register(bot) attaches them to the command tree."""
+import asyncio
 import io
 import re
 import sqlite3
@@ -612,11 +613,16 @@ async def wrap(interaction: discord.Interaction):
 
 
 async def weekly(interaction: discord.Interaction):
-    embed = embeds.build_weekly_embed()
+    # The recap can take longer than Discord's 3-second initial-response window.
+    # Acknowledge first, then finish through the interaction webhook.
+    await interaction.response.defer()
+    embed = await asyncio.to_thread(embeds.build_weekly_embed)
     if embed is None:
-        await interaction.response.send_message("No scores logged in the last seven days.", ephemeral=True)
+        await interaction.followup.send(
+            "No scores logged in the last seven days.", ephemeral=True
+        )
     else:
-        await interaction.response.send_message(embed=embed)
+        await interaction.followup.send(embed=embed)
 
 
 async def activity(interaction: discord.Interaction):
