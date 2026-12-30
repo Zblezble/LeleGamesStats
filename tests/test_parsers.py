@@ -37,6 +37,15 @@ METAFLORA_SHARE = (
     "https://flora.metazooa.com\n"
     "#metaflora"
 )
+# User-supplied challenge share; the depth uses a non-breaking thousands space.
+PONOR_CHALLENGE_SHARE = (
+    "Vyzývám tě! Ponor #63 🦐\n"
+    "Čekám v hloubce 2\u00a0900 m. Dostaneš se hlouběji?\n\n"
+    "🐟🐙🦈🫧🫧🫧🐙\n"
+    "https://ponor.cz/v/1r-3541115-000000000000000000000-"
+    "TmkKTXVuegpIw6lyb2RvdG9zClZhdGlrw6FuClBWQwpFbnRlciBTYW5kbWFuCkdpbiBydW1teQ"
+    "?od=1hqz7i11l7&r=7100c3992f3599f8f2c1"
+)
 MAPTAP_ZERO_SHARE = (
     "www.maptap.gg December 3\r\n\r\n"
     "100🎓 92🎉 100🎯 88🌟 95👏\r\n"
@@ -456,6 +465,15 @@ CASES = [
     ("ponor zero is completed",
      "Ponor #64 🤿\n0 b\n\n🐟🐟🐟🫧🐟🐟🐟",
      [("Ponor", "#64", 1, "0 b")]),
+    ("ponor challenge depth share",
+     PONOR_CHALLENGE_SHARE,
+     [("Ponor", "#63", 1, "290 b")]),
+    ("ponor challenge depth with regular thousands spaces",
+     PONOR_CHALLENGE_SHARE.replace("\u00a0", " "),
+     [("Ponor", "#63", 1, "290 b")]),
+    ("ponor malformed depth is ignored",
+     PONOR_CHALLENGE_SHARE.replace("2\u00a0900 m", "2 905 m"),
+     []),
 
     ("eraly",
      "Eraly #46 · I travelled to 1709 AD▰▰▰▰▰▱▱▱▱▱ 355/700\n"
@@ -797,6 +815,9 @@ RANK_CASES = [
      "Ponor #62 🤿\n275 b\n\n🐟🦈🐟🫧🐟🐟🐙\n\n"
      "Hraj taky 👉 ponor.cz/?z=s&od=0dtqnms0es",
      [("Ponor", "#62", 1, -275.0, "275 b")]),
+    ("ponor challenge depth normalizes to native points",
+     PONOR_CHALLENGE_SHARE,
+     [("Ponor", "#63", 1, -290.0, "290 b")]),
     ("kabloom correct count dominates with time as the tiebreak",
      KABLOOM_SHARE,
      [("Kabloom", "#65", 1, -8 + 38 * 0.000001, "8/8 · 0:38")]),

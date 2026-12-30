@@ -757,6 +757,28 @@ def parse_all_games(text: str, board_date: str | None = None) -> list[dict]:
             "extra_url": None
         })
 
+    # 23c. PONOR CHALLENGE (Vyzývám tě! Ponor #63 🦐
+    # Čekám v hloubce 2 900 m. Dostaneš se hlouběji?). Challenge shares publish
+    # depth instead of points; Ponor uses 10 m per native point. Normalize back
+    # to ``b`` so rankings and history charts share the ordinary score scale.
+    for m in re.finditer(
+        r"Ponor\s+#(\d+)\b[^\n]*\r?\n\s*Čekám\s+v\s+hloubce\s+"
+        r"(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)\s*m\b",
+        text, re.IGNORECASE
+    ):
+        metres = int(re.sub(r"[ \u00a0\u202f]", "", m.group(2)))
+        if metres % 10:
+            continue
+        pid, pts = m.group(1), metres // 10
+        results.append({
+            "game": "Ponor",
+            "puzzle_id": f"#{pid}",
+            "solved": 1,
+            "rank_score": float(-pts),
+            "display_score": f"{pts} b",
+            "extra_url": None
+        })
+
     # 24. ERALY (Eraly #46 · I travelled to 1709 AD / ▰▰▰... 355/700).
     # The final score is the only authoritative result; the progress squares and
     # emoji row are presentation-only. Higher travel scores mean closer answers,
