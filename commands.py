@@ -529,7 +529,7 @@ async def games(interaction: discord.Interaction):
     lines = []
     active_games = sorted(ACTIVE_GAME_META.items(), key=lambda item: item[0].casefold())
     rotated = daily_rotation_game()
-    pool = set(rotation_pool())
+    pool = set(rotation_pool(config.today_str()))
     for name, meta in active_games:
         lines.append(_catalog_line(name, meta, rotated, pool))
 
@@ -578,13 +578,23 @@ async def rotation(interaction: discord.Interaction):
         return
 
     days = max(ROTATION_PREVIEW_DAYS, len(pool))
-    schedule = _rotation_schedule(config.today_str(), days)
+    today = config.today_str()
+    schedule = _rotation_schedule(today, days)
+    if not schedule:
+        await interaction.response.send_message(
+            "No rotation games are active in the preview window.",
+            ephemeral=True,
+        )
+        return
+    tomorrow = (
+        datetime.strptime(today, "%Y-%m-%d").date() + timedelta(days=1)
+    ).isoformat()
     lines = []
-    for index, (day, game) in enumerate(schedule):
+    for day, game in schedule:
         label = config.date_label(day)
-        if index == 0:
+        if day == today:
             label = f"Today · {label}"
-        elif index == 1:
+        elif day == tomorrow:
             label = f"Tomorrow · {label}"
         lines.append(f"**{label}** — {get_game_icon(game)} {game}")
 

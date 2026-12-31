@@ -71,30 +71,70 @@ def _canonical_base(folded_name: str) -> str:
 
 
 _WARNED_UNKNOWN_ROTATION: set[str] = set()
+_WARNED_INVALID_ROTATION: set[str] = set()
 
 
-def rotation_pool() -> list[str]:
-    """Canonical rotation-candidate names, in config order, deduped.
+def _rotation_entries() -> list[tuple[str, date | None]]:
+    """Return configured ``(game, optional start date)`` rotation entries.
 
-    Unknown names are warned about once per process; games that are also
-    permanently disabled are skipped, because DISABLED_GAMES always wins.
+    ``Game@YYYY-MM-DD`` joins the rotation on that date. Until then it behaves
+    like an ordinary non-rotation game, so scheduling an addition cannot change
+    the current day's pool, pick, or ingest gating.
     """
-    pool, seen, unknown = [], set(), []
-    for entry in config.ROTATION_GAMES:
-        folded = entry.strip().casefold()
+    entries, seen, unknown, invalid = [], set(), [], []
+    for raw_entry in config.ROTATION_GAMES:
+        raw = raw_entry.strip()
+        name_text, separator, start_text = raw.rpartition("@")
+        start = None
+        if separator:
+            try:
+                start = datetime.strptime(start_text, "%Y-%m-%d").date()
+            except ValueError:
+                if raw not in invalid:
+                    invalid.append(raw)
+                continue
+            if not name_text.strip():
+                if raw not in invalid:
+                    invalid.append(raw)
+                continue
+        else:
+            name_text = raw
+        folded = name_text.strip().casefold()
         match = next((name for name in GAME_META if name.casefold() == folded), None)
         if match is None:
-            if entry not in unknown:
-                unknown.append(entry)
+            if raw not in unknown:
+                unknown.append(raw)
             continue
         if match in seen or is_game_disabled(match):
             continue
         seen.add(match)
-        pool.append(match)
+        entries.append((match, start))
     if set(unknown) - _WARNED_UNKNOWN_ROTATION:
         _WARNED_UNKNOWN_ROTATION.update(unknown)
         print(f"Warning: ignoring unknown ROTATION_GAMES entries: {', '.join(unknown)}")
-    return pool
+    if set(invalid) - _WARNED_INVALID_ROTATION:
+        _WARNED_INVALID_ROTATION.update(invalid)
+        print(f"Warning: ignoring invalid ROTATION_GAMES entries: {', '.join(invalid)}")
+    return entries
+
+
+def rotation_pool(board_date: str | None = None) -> list[str]:
+    """Canonical rotation-candidate names, in config order, deduped.
+
+    With no date, every configured game is returned, including future-dated
+    entries. With a date, only games whose rotation has started by that day are
+    returned. Unknown/invalid entries are warned about once per process; games
+    that are also permanently disabled are skipped, because DISABLED_GAMES
+    always wins.
+    """
+    entries = _rotation_entries()
+    if board_date is None:
+        return [name for name, _start in entries]
+    try:
+        day = datetime.strptime(board_date, "%Y-%m-%d").date()
+    except (TypeError, ValueError):
+        return []
+    return [name for name, start in entries if start is None or day >= start]
 
 
 _ROTATION_EPOCH = date(2024, 1, 1)
@@ -108,15 +148,18 @@ def daily_rotation_game(board_date: str | None = None) -> str | None:
     stable across restarts, and past dates stay reproducible. If a new cycle
     would start with the previous cycle's last pick, its order is rotated by
     one so the same game never repeats on consecutive days.
+
+    Entries with a future ``@YYYY-MM-DD`` start date are absent from the pool
+    until that day, so scheduling an addition cannot reshuffle today's pick.
     """
     if not config.DAILY_ROTATION_ENABLED:
         return None
-    pool = rotation_pool()
-    if not pool:
-        return None
     try:
         parsed = datetime.strptime(board_date or config.today_str(), "%Y-%m-%d").date()
-    except ValueError:
+    except (TypeError, ValueError):
+        return None
+    pool = rotation_pool(parsed.isoformat())
+    if not pool:
         return None
     cycle, index = divmod((parsed - _ROTATION_EPOCH).days, len(pool))
     order = list(pool)
@@ -132,17 +175,26 @@ def is_game_enabled(game_name: str, board_date: str | None = None) -> bool:
     """Whether ingest accepts this game on the given board date (default: today).
 
     Disabled games never parse. Rotation games parse only on their rotation
-    day; every other game is always accepted. Callers that already computed a
-    board date should pass it through so a midnight rollover cannot split the
-    ingest decision from the day the result is stored under.
+    day; every other game is always accepted. Future-dated entries behave as
+    ordinary games until their start date, then follow the rotation. Callers
+    that already computed a board date should pass it through so a midnight
+    rollover cannot split the ingest decision from the stored day.
     """
     if is_game_disabled(game_name):
         return False
-    pool = rotation_pool() if config.DAILY_ROTATION_ENABLED else []
-    if pool:
+    if config.DAILY_ROTATION_ENABLED:
+        configured = rotation_pool()
         base = _canonical_base((game_name or "").strip().casefold())
-        if base in pool and daily_rotation_game(board_date) != base:
-            return False
+        if base in configured:
+            day_text = board_date or config.today_str()
+            try:
+                datetime.strptime(day_text, "%Y-%m-%d")
+            except (TypeError, ValueError):
+                return False
+            if base not in rotation_pool(day_text):
+                # Scheduled to join later: until then it is an ordinary game.
+                return True
+            return daily_rotation_game(day_text) == base
     return True
 
 

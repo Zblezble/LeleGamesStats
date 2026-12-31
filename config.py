@@ -8,7 +8,8 @@ Set these as environment variables before running:
   DISABLED_GAMES    - comma-separated game names to ignore, e.g. "Wordle"
                       (optional; everything is enabled by default)
   DAILY_ROTATION_ENABLED - set to 1/true/yes/on to bring back one game per day
-  ROTATION_GAMES    - comma-separated games for the daily rotation pool
+  ROTATION_GAMES    - comma-separated games for the daily rotation pool;
+                      append @YYYY-MM-DD to schedule a game's rotation start
   DEBUG_LOG         - set to 1 to dump every ingested message to the console
                       (or run `python main.py --debug`)
 """

@@ -75,6 +75,45 @@ class RotationPickTests(unittest.TestCase):
         self.assertEqual(games.daily_rotation_game("2026-07-01"),
                          games.daily_rotation_game("2026-07-01"))
 
+    def test_future_dated_addition_does_not_change_current_day(self):
+        today, tomorrow = "2026-12-31", "2027-01-01"
+        old_pool = ["Centumth", "Songspot", "Trivmount"]
+        config.ROTATION_GAMES = list(old_pool)
+        before = games.daily_rotation_game(today)
+        watched = [*old_pool, "Hopwink"]
+        enabled_before = {
+            name: games.is_game_enabled(name, today) for name in watched
+        }
+
+        # Schedule Hopwink for tomorrow. Today's active pool, pick, and ingest
+        # gating must be identical to the old configuration.
+        config.ROTATION_GAMES = [*old_pool, f"Hopwink@{tomorrow}"]
+        self.assertEqual(games.rotation_pool(today), old_pool)
+        self.assertEqual(games.rotation_pool(), [*old_pool, "Hopwink"])
+        self.assertEqual(games.rotation_pool(tomorrow), [*old_pool, "Hopwink"])
+        self.assertEqual(games.daily_rotation_game(today), before)
+        for name in watched:
+            self.assertEqual(
+                games.is_game_enabled(name, today), enabled_before[name], name
+            )
+
+        # The new game joins the normal no-repeat cycle on its start date.
+        picks = [
+            games.daily_rotation_game(f"2027-01-{day:02d}")
+            for day in range(1, 6)
+        ]
+        self.assertIn("Hopwink", picks)
+
+    def test_future_start_date_is_inclusive_and_invalid_dates_are_skipped(self):
+        config.ROTATION_GAMES = ["Hopwink@2027-01-01"]
+        self.assertEqual(games.rotation_pool("2026-12-31"), [])
+        self.assertIsNone(games.daily_rotation_game("2026-12-31"))
+        self.assertEqual(games.rotation_pool("2027-01-01"), ["Hopwink"])
+        self.assertEqual(games.daily_rotation_game("2027-01-01"), "Hopwink")
+
+        config.ROTATION_GAMES = ["Centumth", "Hopwink@not-a-date"]
+        self.assertEqual(games.rotation_pool(), ["Centumth"])
+
     def test_round_robin_covers_each_game_once_per_cycle(self):
         pool = ["Centumth", "Songspot", "Trivmount"]
         picks = [rotated_on(f"2026-07-{day:02d}", pool) for day in (1, 2, 3)]
@@ -295,6 +334,16 @@ class RotationCommandTests(unittest.TestCase):
         self.assertIn("Tomorrow", lines[1])
         self.assertIn(games.daily_rotation_game("2025-06-11"), lines[1])
         self.assertIn("2 games in the pool", embed.footer.text)
+
+    def test_rotation_command_does_not_label_a_future_start_as_today(self):
+        config.ROTATION_GAMES = ["Maptap@2025-06-12"]
+        interaction = FakeInteraction()
+        asyncio.run(commands.rotation(interaction))
+        embed = interaction.response.calls[0]["embed"]
+        first = embed.description.splitlines()[0]
+        self.assertIn("Maptap", first)
+        self.assertNotIn("Today", first)
+        self.assertNotIn("Tomorrow", first)
 
     def test_rotation_command_handles_disabled_or_empty_pool(self):
         config.DAILY_ROTATION_ENABLED = False

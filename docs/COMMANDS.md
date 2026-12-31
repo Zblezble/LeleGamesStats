@@ -108,6 +108,7 @@ Shows an ephemeral preview of the upcoming daily-rotation schedule, starting tod
 - One line per day with the date, game icon, and game name.
 - The preview covers at least 14 days, or one line per pool game when the pool is larger.
 - The order comes from the same deterministic picker used by ingest and `/missing`.
+- Entries written as `Game@YYYY-MM-DD` join on that date, so scheduling an addition does not reshuffle the current day.
 - If rotation is disabled or `ROTATION_GAMES` has no valid entries, the command explains that privately.
 
 ## `/week`
