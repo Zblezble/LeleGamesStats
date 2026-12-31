@@ -17,6 +17,7 @@
 | 🚩 | Flagle | Guess the country's flag in 6 tries. | [Play](https://www.flagle.io/) |
 | 🌎 | Globle | Hot/cold country guessing. | [Play](https://globle-game.com) |
 | 🕰️ | History in Order | Put seven events in order with 3 chances. | [Play](https://wordle.global/en/history-order) |
+| 🖼️ | Hopwink | Find 15 hidden references in a pixel-art scene; most found wins, fastest breaks ties. | [Play](https://hopwink.io/) |
 | 🌋 | Kabloom | Eight-question daily volcano climb; most correct wins, fastest breaks ties. | [Play](https://kabloom.io/) |
 | 🦐 | Krillion | Seven daily rare-answer prompts. | [Play](https://krillion.io/) |
 | 📐 | Magnitudle | Size-it-up estimation rounds. | [Play](https://magnitudle.com) |

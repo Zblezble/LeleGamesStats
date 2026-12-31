@@ -349,7 +349,13 @@ def _score_from_row(day: date, solved: object, display_score: str | None,
             return None
         score, maximum = number(ratio.group(1)), number(ratio.group(2))
         if maximum > 0 and 0 <= score <= maximum:
-            if meta.get("max_score") is not None and maximum > meta["max_score"]:
+            nominal_max = meta.get("max_score")
+            # Games with one native total (for example Hopwink's 15 hidden
+            # references) must not let a malformed legacy denominator through.
+            if nominal_max is not None and (
+                maximum > nominal_max
+                or (meta.get("exact_max") and maximum != nominal_max)
+            ):
                 return None
             return DailyScore(day, "score", score, maximum)
         return None

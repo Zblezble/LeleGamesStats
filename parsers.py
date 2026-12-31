@@ -496,7 +496,49 @@ def parse_all_games(text: str, board_date: str | None = None) -> list[dict]:
             "extra_url": None
         })
 
-    # 13c. CUTLE (Cutle #401: 🎉 50:50 🎉 (2026-12-29) - https://pfiffel.com/cutle)
+    # 13c. HOPWINK (Hopwink #11 · 12/15 in 3:47
+    # 🟩🟩🟨🟩🟩
+    # 🟩🟩🟩🟩🟩
+    # 🟩🟩⬜⬜⬜
+    # Can you beat it? https://hopwink.io/)
+    # Found references dominate; the native timer only breaks equal-found ties.
+    # The header is authoritative, so the emoji grid is presentation-only. Only
+    # the native 15-reference daily format is supported. English "in" and French
+    # "en" share the same validation, including optional h:mm:ss timers.
+    hopwink_header = re.compile(
+        r"^[ \t]*Hopwink[ \t]+#(\d+)\b[^\r\n]*?"
+        r"(?<![\d/])(\d{1,2})[ \t]*/[ \t]*(\d{1,2})(?![\d/])"
+        r"[ \t]+(?:in|en)[ \t]+"
+        r"(\d+):([0-5]\d)(?::([0-5]\d))?(?=$|\s)[^\r\n]*\r?$",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    for m in hopwink_header.finditer(text):
+        pid, found, total = m.group(1), int(m.group(2)), int(m.group(3))
+        if total != 15 or not 0 <= found <= total:
+            continue
+        if m.group(6) is None:
+            elapsed = int(m.group(4)) * 60 + int(m.group(5))
+        else:
+            elapsed = (int(m.group(4)) * 3600
+                       + int(m.group(5)) * 60 + int(m.group(6)))
+        # Keep the time fraction strictly below one found reference. The native
+        # game is far below this ceiling; rejecting it protects the primary key.
+        if elapsed >= 1_000_000:
+            continue
+        if m.group(6) is None:
+            timer = f"{elapsed // 60}:{elapsed % 60:02d}"
+        else:
+            timer = f"{int(m.group(4))}:{int(m.group(5)):02d}:{int(m.group(6)):02d}"
+        results.append({
+            "game": "Hopwink",
+            "puzzle_id": f"#{pid}",
+            "solved": 1 if found == total else 0,
+            "rank_score": -float(found) + elapsed * 0.000001,
+            "display_score": f"{found}/{total} · {timer}",
+            "extra_url": None
+        })
+
+    # 13d. CUTLE (Cutle #401: 🎉 50:50 🎉 (2026-12-29) - https://pfiffel.com/cutle)
     # The native score is the smaller side of the rounded ratio, so 50:50 is
     # best and 49:51 / 51:49 are equivalent. The site counts 48:52 through
     # 52:48 as wins; every valid ratio still competes as a graded result.

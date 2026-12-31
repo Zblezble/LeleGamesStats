@@ -36,6 +36,7 @@ GAME_META = {
     "Fermi": {"icon": "🧪", "desc": "three daily estimation questions, lowest error wins", "url": "https://fermi.gg"},
     "Krillion": {"icon": "🦐", "desc": "seven daily rare-answer prompts", "url": "https://krillion.io/"},
     "Kabloom": {"icon": "🌋", "desc": "eight-question daily volcano climb", "url": "https://kabloom.io/"},
+    "Hopwink": {"icon": "🖼️", "desc": "find 15 hidden references in a pixel-art scene", "url": "https://hopwink.io/"},
     "Cutle": {"icon": "✂️", "desc": "cut the daily shape as close to 50:50 as possible", "url": "https://pfiffel.com/cutle"},
     "Ponor": {"icon": "🤿", "desc": "seven daily rare-answer prompts in Czech", "url": "https://ponor.cz/"},
     "Eraly": {"icon": "⏳", "desc": "daily historical time-travel quiz", "url": "https://eraly.io"},
@@ -245,6 +246,11 @@ SCORE_CHART_GAMES = {
         "renderer": "fixed_score", "max_score": 8, "unit": "correct",
         "zero_axis": True,
     },
+    # Hopwink charts found references only; elapsed time is a rank tiebreak.
+    "Hopwink": {
+        "renderer": "fixed_score", "max_score": 15, "unit": "found",
+        "zero_axis": True, "exact_max": True,
+    },
     # Cutle stores the native ratio (e.g. 61:39); charts use the smaller side,
     # which is the game's own 0–50 score where 50 is a perfect cut.
     "Cutle": {
@@ -348,7 +354,7 @@ def get_game_icon(game_name: str) -> str:
 # closeness (no elimination). All other games stay elimination-style: only
 # solved runs score points. Stats/'win' semantics are per-parser and unchanged.
 # History in Order partials compete, but only a full match is solved (a win/crown).
-GRADED_GAMES = {"Trivmount", "History in Order", "AtomixQuest", "Kabloom", "Cutle"}
+GRADED_GAMES = {"Trivmount", "History in Order", "AtomixQuest", "Kabloom", "Hopwink", "Cutle"}
 
 
 def is_ranked_result(game: str, solved: int, rank_score) -> bool:
@@ -435,7 +441,7 @@ DIFFICULTY_GAMES = {
     "Wordle", "Worldle", "Flagle", "Regionle", "Mathle", "Trivmount", "Tradle", "Chessle", "History in Order",
     "Thursday Thirty", "Songless", "Songspot", "Centumth", "Majority", "Magnitudle",
     "Somebodle", "Physicsle", "PoopGuessr", "AtomixQuest", "Shrimply",
-    "Shellennium", "Kabloom", "Cutle",
+    "Shellennium", "Kabloom", "Hopwink", "Cutle",
 }
 
 # First-guess games where hitting on attempt #1 triggers the optional prison mechanic.

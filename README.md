@@ -132,7 +132,7 @@ The source registry is in [`games.py`](games.py).
 
 ## Scoring
 
-Daily points use a 3/2/1 podium per `(game, puzzle)`, with ties sharing placement. A puzzle must have at least two players for its results to earn points. Graded games such as Trivmount, History in Order, AtomixQuest, Kabloom, and Cutle have exceptions where partial results can compete.
+Daily points use a 3/2/1 podium per `(game, puzzle)`, with ties sharing placement. A puzzle must have at least two players for its results to earn points. Graded games such as Trivmount, History in Order, AtomixQuest, Kabloom, Hopwink, and Cutle have exceptions where partial results can compete.
 
 Historical difficulty is separate from ranking and points: it compares today’s group performance with the same game and variant’s own recent history. It never changes `rank_score`, placements, or podium points.
 

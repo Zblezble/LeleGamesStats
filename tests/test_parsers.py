@@ -118,6 +118,20 @@ KABLOOM_ZERO = (
     "https://kabloom.io/b/67-0"
 )
 
+# The exact user-supplied daily share. The header is authoritative; the grid is
+# presentation-only and may even disagree with the found count.
+HOPWINK_SHARE = (
+    "Hopwink #11 · 12/15 in 3:47\n"
+    "🟩🟩🟨🟩🟩\n"
+    "🟩🟩🟩🟩🟩\n"
+    "🟩🟩⬜⬜⬜\n"
+    "Can you beat it? https://hopwink.io/"
+)
+HOPWINK_PERFECT = HOPWINK_SHARE.replace("12/15", "15/15")
+HOPWINK_ZERO = HOPWINK_SHARE.replace("12/15", "0/15").replace("3:47", "4:20")
+HOPWINK_FRENCH = HOPWINK_SHARE.replace(" in ", " en ")
+HOPWINK_ONE_LINE = HOPWINK_SHARE.replace("\n", " ")
+
 # Cutle's native score is the smaller side of the rounded ratio. The supplied
 # examples are a perfect 50:50 and a 61:39 miss.
 CUTLE_PERFECT = (
@@ -323,6 +337,26 @@ CASES = [
     ("kabloom zero is a completed graded result",
       KABLOOM_ZERO,
       [("Kabloom", "#67", 0, "0/8 · 2:03")]),
+
+    # --- Hopwink ---
+    ("hopwink exact user share",
+      HOPWINK_SHARE,
+      [("Hopwink", "#11", 0, "12/15 · 3:47")]),
+    ("hopwink perfect header is solved even with a partial grid",
+      HOPWINK_PERFECT,
+      [("Hopwink", "#11", 1, "15/15 · 3:47")]),
+    ("hopwink zero is a completed graded result",
+      HOPWINK_ZERO,
+      [("Hopwink", "#11", 0, "0/15 · 4:20")]),
+    ("hopwink native French timer label",
+      HOPWINK_FRENCH,
+      [("Hopwink", "#11", 0, "12/15 · 3:47")]),
+    ("hopwink h:mm:ss timer normalizes to elapsed time",
+      HOPWINK_SHARE.replace("3:47", "1:02:03"),
+      [("Hopwink", "#11", 0, "12/15 · 1:02:03")]),
+    ("hopwink native one-line share",
+      HOPWINK_ONE_LINE,
+      [("Hopwink", "#11", 0, "12/15 · 3:47")]),
 
     # --- Cutle ---
     ("cutle perfect target",
@@ -774,6 +808,31 @@ CASES = [
     ("kabloom rejects a malformed timer",
       KABLOOM_SHARE.replace("0:38", "0:60"),
       []),
+    ("banter about hopwink", "hopwink was a lovely scene today", []),
+    ("hopwink rejects another reference total",
+      HOPWINK_SHARE.replace("12/15", "12/14"),
+      []),
+    ("hopwink rejects found references above the total",
+      HOPWINK_SHARE.replace("12/15", "16/15"),
+      []),
+    ("hopwink rejects a missing timer",
+      HOPWINK_SHARE.replace(" in 3:47", ""),
+      []),
+    ("hopwink rejects malformed seconds",
+      HOPWINK_SHARE.replace("3:47", "3:60"),
+      []),
+    ("hopwink rejects a fractional-second suffix",
+      HOPWINK_SHARE.replace("3:47", "3:47.5"),
+      []),
+    ("hopwink rejects an alphanumeric timer suffix",
+      HOPWINK_SHARE.replace("3:47", "3:47pm"),
+      []),
+    ("hopwink rejects malformed h:mm:ss fields",
+      HOPWINK_SHARE.replace("3:47", "1:60:03"),
+      []),
+    ("hopwink rejects a timer that could override one found reference",
+      HOPWINK_SHARE.replace("3:47", "277:46:40"),
+      []),
     ("trivmount chat mention", "hey did you play Trivmount #40 guys", []),
 ]
 
@@ -830,6 +889,21 @@ RANK_CASES = [
     ("kabloom zero remains a valid graded rank",
      KABLOOM_ZERO,
      [("Kabloom", "#67", 0, 123 * 0.000001, "0/8 · 2:03")]),
+    ("hopwink found count dominates with time as the tiebreak",
+      HOPWINK_SHARE,
+      [("Hopwink", "#11", 0, -12 + 227 * 0.000001, "12/15 · 3:47")]),
+    ("hopwink equal found counts carry the timer tiebreak",
+      HOPWINK_SHARE.replace("3:47", "3:40"),
+      [("Hopwink", "#11", 0, -12 + 220 * 0.000001, "12/15 · 3:40")]),
+    ("hopwink more found beats a faster smaller count",
+      HOPWINK_SHARE.replace("12/15", "13/15").replace("3:47", "9:59"),
+      [("Hopwink", "#11", 0, -13 + 599 * 0.000001, "13/15 · 9:59")]),
+    ("hopwink h:mm:ss contributes all elapsed seconds",
+      HOPWINK_SHARE.replace("3:47", "1:02:03"),
+      [("Hopwink", "#11", 0, -12 + 3723 * 0.000001, "12/15 · 1:02:03")]),
+    ("hopwink zero remains a valid graded rank",
+      HOPWINK_ZERO,
+      [("Hopwink", "#11", 0, 260 * 0.000001, "0/15 · 4:20")]),
     ("cutle perfect target is the best native score",
      CUTLE_PERFECT,
      [("Cutle", "#401", 1, -50.0, "50:50")]),
@@ -1083,6 +1157,48 @@ def kabloom_tiebreak_checks() -> tuple[int, list[str]]:
     return checks, failures
 
 
+def hopwink_tiebreak_checks() -> tuple[int, list[str]]:
+    """Found references dominate; elapsed time only orders equal counts."""
+    failures: list[str] = []
+    checks = 0
+
+    def check(name, actual, expected):
+        nonlocal checks
+        checks += 1
+        if actual != expected:
+            failures.append(f"{name}\n  expected: {expected!r}\n  got:      {actual!r}")
+
+    baseline = parse_all_games(HOPWINK_SHARE)[0]
+    faster_equal = parse_all_games(HOPWINK_SHARE.replace("3:47", "3:40"))[0]
+    slower_equal = parse_all_games(HOPWINK_SHARE.replace("3:47", "3:55"))[0]
+    more_found_slower = parse_all_games(
+        HOPWINK_SHARE.replace("12/15", "13/15").replace("3:47", "9:59")
+    )[0]
+    perfect_slow = parse_all_games(HOPWINK_PERFECT.replace("3:47", "59:59"))[0]
+    fast_partial = parse_all_games(
+        HOPWINK_SHARE.replace("12/15", "14/15").replace("3:47", "0:01")
+    )[0]
+    near_limit = parse_all_games(
+        HOPWINK_SHARE.replace("12/15", "14/15").replace("3:47", "277:46:39")
+    )[0]
+    fast_lower_count = parse_all_games(
+        HOPWINK_SHARE.replace("12/15", "13/15").replace("3:47", "0:01")
+    )[0]
+    check("a faster equal-found scene ranks first",
+          faster_equal["rank_score"] < baseline["rank_score"], True)
+    check("a slower equal-found scene ranks behind",
+          baseline["rank_score"] < slower_equal["rank_score"], True)
+    check("more found references beat a faster smaller count",
+          more_found_slower["rank_score"] < baseline["rank_score"], True)
+    check("a perfect scene beats a much faster partial scene",
+          perfect_slow["rank_score"] < fast_partial["rank_score"], True)
+    check("a sub-million-second fraction cannot erase a found-count edge",
+          near_limit["rank_score"] < fast_lower_count["rank_score"], True)
+    check("only the perfect scene is solved",
+          (perfect_slow["solved"], fast_partial["solved"]), (1, 0))
+    return checks, failures
+
+
 def main() -> int:
     failures = 0
     for name, text, expected in CASES:
@@ -1131,6 +1247,13 @@ def main() -> int:
         print(f"FAIL {failure}")
     if not kabloom_failures:
         print(f"ok   Kabloom correct count primary / timer tiebreak ({kabloom_total} checks)")
+    hopwink_total, hopwink_failures = hopwink_tiebreak_checks()
+    total += hopwink_total
+    failures += len(hopwink_failures)
+    for failure in hopwink_failures:
+        print(f"FAIL {failure}")
+    if not hopwink_failures:
+        print(f"ok   Hopwink found count primary / timer tiebreak ({hopwink_total} checks)")
     print(f"\n{total - failures}/{total} cases passed")
     return 1 if failures else 0
 

@@ -12,6 +12,7 @@ import games
 _RATIO_GAMES = {
     "Trivmount", "Thursday Thirty", "Songless", "Centumth",
     "Majority", "Songspot", "History in Order", "AtomixQuest", "Kabloom",
+    "Hopwink",
 }
 
 
@@ -60,6 +61,8 @@ def _rank(game, solved, rank_score, display_score):
             return None  # Incomplete-but-equal must not contradict solved=0.
         if game.startswith("Trivmount"):
             return (0, score) if score < 10000 else None
+        if game == "Hopwink":
+            return (0, score) if total == 15 else None
         if game in _RATIO_GAMES or game.startswith("Magnitudle"):
             return 0, score
     # Cutle keeps its native A:B ratio. The smaller side is the 0–50 native

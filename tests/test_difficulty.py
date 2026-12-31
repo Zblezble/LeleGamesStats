@@ -102,6 +102,19 @@ class DifficultyTests(unittest.TestCase):
             difficulty._rank("Kabloom", 0, -6 + 62 * 0.000001, "6/8 · 1:02"),
             (0, -6 + 62 * 0.000001))
         self.assertEqual(
+            difficulty._rank("Hopwink", 1, -15 + 227 * 0.000001, "15/15 · 3:47"),
+            (0, -15 + 227 * 0.000001))
+        self.assertEqual(
+            difficulty._rank("Hopwink", 0, -12 + 227 * 0.000001, "12/15 · 3:47"),
+            (0, -12 + 227 * 0.000001))
+        self.assertEqual(
+            difficulty._rank("Hopwink", 0, 260 * 0.000001, "0/15 · 4:20"),
+            (0, 260 * 0.000001))
+        self.assertIsNone(
+            difficulty._rank("Hopwink", 0, -16 + 227 * 0.000001, "16/15 · 3:47"))
+        self.assertIsNone(
+            difficulty._rank("Hopwink", 0, -12 + 227 * 0.000001, "12/14 · 3:47"))
+        self.assertEqual(
             difficulty._rank("Cutle", 1, -50, "50:50"), (0, -50.0))
         self.assertEqual(
             difficulty._rank("Cutle", 0, -39, "61:39"), (0, -39.0))
