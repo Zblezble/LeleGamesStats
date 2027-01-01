@@ -174,6 +174,7 @@ def build_daily_embed(board_date: str, layout: str = "grid") -> discord.Embed:
         key = (game, pid)
         grouped.setdefault(key, []).append((uid, uname, solved, rscore, dscore, url))
 
+    rotated = daily_rotation_game(board_date)
     candidates = []
     for (game, pid), entries in grouped.items():
         icon = get_game_icon(game)
@@ -184,6 +185,10 @@ def build_daily_embed(board_date: str, layout: str = "grid") -> discord.Embed:
             lines.append(f"{uname} `{dscore}`{duel_str}")
 
         field_title = f"{icon} {game} {pid}"
+        # Mode suffixes (for example Magnitudle (Size It Up)) follow their
+        # base game's daily rotation, just as they do for ingest and /missing.
+        if rotated and (game == rotated or game.startswith(f"{rotated} (")):
+            field_title += " · 🎲 daily rotation"
         # Per-value cap, then total budget (plus footer), so one busy day can't kill the board.
         clamp = lambda v: v if len(v) <= 1024 else v[:1021] + "…"
         value = " · ".join(lines) if layout == "rows" else "\n".join(lines)

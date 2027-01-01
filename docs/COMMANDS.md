@@ -93,11 +93,12 @@ Shows an ephemeral personal checklist for today’s configured results channel d
 - **Done** lists games they have logged today, using their latest native display score.
 - Meaningful submodes collapse to their base game for checklist purposes.
 - Scheduled games such as Thursday Thirty appear only on their scheduled weekday.
+- The day’s daily-rotation game carries a 🎲 marker.
 - Links come from the game registry.
 
 ## `/games`
 
-Lists enabled games alphabetically with icons, short descriptions, and play links. Disabled games are omitted.
+Lists enabled games alphabetically with icons, short descriptions, and play links. Disabled games are omitted. Games currently in the rotation pool carry a 🎲 note, with the day’s pick identified.
 
 The footer notes that most games reset at midnight in the viewer’s local time and that Redactle resets at 17:00.
 
@@ -148,6 +149,7 @@ Deletes the existing daily board record and message for today, then posts a fres
 
 - Older daily board pins in the same channel are unpinned.
 - Other pins are untouched.
+- The day’s daily-rotation game is marked with `🎲 daily rotation`.
 - The confirmation is private, while the resulting board is public.
 - The command does not change the saved channel layout.
 

@@ -3,12 +3,13 @@
 
 Run: python -X utf8 -m unittest tests.test_rotation -v
 Covers the deterministic round-robin pick, ingest gating on and off the
-rotation day, DISABLED_GAMES precedence, the 🎲 notes in /missing and
-/games, and the ephemeral /rotation schedule. The feature stays off unless
-DAILY_ROTATION_ENABLED is set.
+rotation day, DISABLED_GAMES precedence, the 🎲 notes on the daily board and
+in /missing and /games, and the ephemeral /rotation schedule. The feature
+stays off unless DAILY_ROTATION_ENABLED is set.
 """
 import asyncio
 import os
+import sqlite3
 import sys
 import tempfile
 import unittest
@@ -268,6 +269,73 @@ class RotationSurfacesTests(unittest.TestCase):
         finally:
             embeds.ACTIVE_GAME_META, embeds.game_available_on = saved_meta, saved_available
             config.DB_PATH, config.today_str = self.saved[3], self.saved[4]
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
+    def test_daily_board_marks_only_the_rotated_game(self):
+        fd, path = tempfile.mkstemp(prefix="rotation_test_", suffix=".db")
+        os.close(fd)
+        config.DB_PATH = path
+        db.init_db()
+        try:
+            pick = games.daily_rotation_game(CHECKLIST_DATE)
+            self.assertIsNotNone(pick)
+            with sqlite3.connect(path) as conn:
+                conn.executemany(
+                    "INSERT INTO scores"
+                    " (board_date, user_id, user_name, game, puzzle_id, solved,"
+                    "  rank_score, display_score) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    [
+                        (CHECKLIST_DATE, 1, "Alice", pick, "#1", 1, -1.0, "1/1"),
+                        (CHECKLIST_DATE, 2, "Bob", "Eraly", "#2", 1, -1.0, "700/700"),
+                    ],
+                )
+                conn.commit()
+
+            embed = embeds.build_daily_embed(CHECKLIST_DATE)
+            names = [field.name or "" for field in embed.fields]
+            rotated_name = next(name for name in names if pick in name)
+            self.assertEqual(
+                rotated_name,
+                f"{games.get_game_icon(pick)} {pick} #1 · 🎲 daily rotation",
+            )
+            eraly_name = next(name for name in names if "Eraly" in name)
+            self.assertNotIn("🎲", eraly_name)
+        finally:
+            config.DB_PATH = self.saved[3]
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
+    def test_daily_board_rotation_marker_follows_mode_suffix(self):
+        config.ROTATION_GAMES = ["Magnitudle"]
+        fd, path = tempfile.mkstemp(prefix="rotation_test_", suffix=".db")
+        os.close(fd)
+        config.DB_PATH = path
+        db.init_db()
+        try:
+            with sqlite3.connect(path) as conn:
+                conn.execute(
+                    "INSERT INTO scores"
+                    " (board_date, user_id, user_name, game, puzzle_id, solved,"
+                    "  rank_score, display_score) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (CHECKLIST_DATE, 1, "Alice", "Magnitudle (Size It Up)",
+                     "#98", 1, -500.0, "500/500"),
+                )
+                conn.commit()
+
+            embed = embeds.build_daily_embed(CHECKLIST_DATE)
+            field = next(field for field in embed.fields
+                         if "Magnitudle" in (field.name or ""))
+            self.assertEqual(
+                field.name,
+                "📐 Magnitudle (Size It Up) #98 · 🎲 daily rotation",
+            )
+        finally:
+            config.DB_PATH = self.saved[3]
             try:
                 os.remove(path)
             except OSError:

@@ -22,7 +22,7 @@ flowchart LR
 - Renders compact Unicode charts for recent performance and adds a trend indicator based on historical percentiles.
 - Provides an ephemeral daily checklist, alphabetized game catalog, CSV export, and self-serve or moderator corrections.
 - Can optionally apply a first-attempt “prison” penalty in selected games; this affects daily points only, not the stored result.
-- Optional daily rotation: one game from `ROTATION_GAMES` comes back each day on a no-repeat round-robin schedule. `/games` and `/missing` mark it with 🎲, and `/rotation` previews the upcoming order. New entries can use `@YYYY-MM-DD` so they join without changing the current day.
+- Optional daily rotation: one game from `ROTATION_GAMES` comes back each day on a no-repeat round-robin schedule. The daily board, `/games`, and `/missing` mark it with 🎲, and `/rotation` previews the upcoming order. New entries can use `@YYYY-MM-DD` so they join without changing the current day.
 
 ## Quick start
 
