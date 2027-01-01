@@ -28,6 +28,17 @@ ATOMIXQUEST_MAX = (
     "https://atomixquest.com/?ref=share"
 )
 
+WONDERHOP_MAX = (
+    "Wonderhop #88 · 2800/2800\n"
+    "☁️ 🟨🟨🟨⭐🟨⭐🟧 700\n"
+    "🌊 🟨🟧🟩🟧🟩🟩⭐ 700\n"
+    "⏳ 🟨🟧🟨🟨⭐🟨🟩 700\n"
+    "🔮 🟨🟨⬜⬜🟨🟨🟨 700\n"
+    "Rarest answer: 0.02% 🤯\n"
+    "🔥 3 · 📖 Notebook 1/23\n"
+    "Can you beat it? https://wonderhop.io/d/en/88C700A700P700F700/c-copie"
+)
+
 
 def parsed(text):
     results = parse_all_games(text)
@@ -82,6 +93,21 @@ class PerfectScoreTests(unittest.TestCase):
         for text, expected in cases:
             with self.subTest(expected=expected, text=text.splitlines()[0]):
                 self.assertMax(text, expected)
+
+    def test_wonderhop_requires_its_fixed_2800_total(self):
+        perfect = self.assertMax(WONDERHOP_MAX, True)
+        self.assertMax(WONDERHOP_MAX.replace("2800/2800", "2799/2800"), False)
+        self.assertMax(WONDERHOP_MAX.replace("0.02%", "99%"), True)
+        self.assertMax(WONDERHOP_MAX.replace("0.02%", "0%"), True)
+        # The native total, not the rarity tiebreak embedded in rank_score,
+        # controls the GIF decision.
+        self.assertTrue(games.is_max_score({**perfect, "rank_score": -2800.0042}))
+        for display in ("2799/2800 · rarest 0%", "2801/2800 · rarest 0%",
+                        "2800/2700 · rarest 0%"):
+            with self.subTest(display=display):
+                self.assertFalse(games.is_max_score({
+                    **perfect, "display_score": display,
+                }))
 
     def test_easy_or_unapproved_perfect_scores_do_not_qualify(self):
         cases = [

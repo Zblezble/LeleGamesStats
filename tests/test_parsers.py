@@ -132,6 +132,22 @@ HOPWINK_ZERO = HOPWINK_SHARE.replace("12/15", "0/15").replace("3:47", "4:20")
 HOPWINK_FRENCH = HOPWINK_SHARE.replace(" in ", " en ")
 HOPWINK_ONE_LINE = HOPWINK_SHARE.replace("\n", " ")
 
+# The exact user-supplied daily share. The header total is authoritative; the
+# four category rows are presentation-only. Rarest-answer percentage only
+# separates equal totals.
+WONDERHOP_SHARE = (
+    "Wonderhop #88 · 1680/2800\n"
+    "☁️ 🟨🟨🟨⭐🟨⭐🟧 470\n"
+    "🌊 🟨🟧🟩🟧🟩🟩⭐ 460\n"
+    "⏳ 🟨🟧🟨🟨⭐🟨🟩 450\n"
+    "🔮 🟨🟨⬜⬜🟨🟨🟨 300\n"
+    "Rarest answer: 0.02% 🤯\n"
+    "🔥 3 · 📖 Notebook 1/23\n"
+    "Can you beat it? https://wonderhop.io/d/en/88C470A460P450F300/c-copie"
+)
+WONDERHOP_PERFECT = WONDERHOP_SHARE.replace("1680/2800", "2800/2800")
+WONDERHOP_ZERO = WONDERHOP_SHARE.replace("1680/2800", "0/2800")
+
 # Cutle's native score is the smaller side of the rounded ratio. The supplied
 # examples are a perfect 50:50 and a 61:39 miss.
 CUTLE_PERFECT = (
@@ -357,6 +373,17 @@ CASES = [
     ("hopwink native one-line share",
       HOPWINK_ONE_LINE,
       [("Hopwink", "#11", 0, "12/15 · 3:47")]),
+
+    # --- Wonderhop ---
+    ("wonderhop exact user share",
+      WONDERHOP_SHARE,
+      [("Wonderhop", "#88", 0, "1680/2800 · rarest 0.02%")]),
+    ("wonderhop perfect header is the only solved result",
+      WONDERHOP_PERFECT,
+      [("Wonderhop", "#88", 1, "2800/2800 · rarest 0.02%")]),
+    ("wonderhop zero is a completed graded result",
+      WONDERHOP_ZERO,
+      [("Wonderhop", "#88", 0, "0/2800 · rarest 0.02%")]),
 
     # --- Cutle ---
     ("cutle perfect target",
@@ -833,6 +860,26 @@ CASES = [
     ("hopwink rejects a timer that could override one found reference",
       HOPWINK_SHARE.replace("3:47", "277:46:40"),
       []),
+    ("banter about wonderhop", "wonderhop was full of surprises today", []),
+    ("wonderhop rejects another native total",
+      WONDERHOP_SHARE.replace("1680/2800", "1680/2700"),
+      []),
+    ("wonderhop rejects a score above the native total",
+      WONDERHOP_SHARE.replace("1680/2800", "2801/2800"),
+      []),
+    ("wonderhop rejects a missing rarest-answer line",
+      WONDERHOP_SHARE.replace("Rarest answer: 0.02% 🤯\n", ""),
+      []),
+    ("wonderhop rejects a malformed rarest-answer percentage",
+      WONDERHOP_SHARE.replace("0.02%", "0.02"),
+      []),
+    ("wonderhop rejects an out-of-range rarest-answer percentage",
+      WONDERHOP_SHARE.replace("0.02%", "100.01%"),
+      []),
+    ("wonderhop rarity never leaks from the next share",
+      WONDERHOP_SHARE.replace("Rarest answer: 0.02% 🤯\n", "")
+      + "\n" + WONDERHOP_SHARE.replace("#88", "#89"),
+      [("Wonderhop", "#89", 0, "1680/2800 · rarest 0.02%")]),
     ("trivmount chat mention", "hey did you play Trivmount #40 guys", []),
 ]
 
@@ -904,6 +951,18 @@ RANK_CASES = [
     ("hopwink zero remains a valid graded rank",
       HOPWINK_ZERO,
       [("Hopwink", "#11", 0, 260 * 0.000001, "0/15 · 4:20")]),
+    ("wonderhop total dominates with rarest answer as the tiebreak",
+      WONDERHOP_SHARE,
+      [("Wonderhop", "#88", 0, -1680 + 0.02 / 10000, "1680/2800 · rarest 0.02%")]),
+    ("wonderhop equal totals carry the rarest-answer tiebreak",
+      WONDERHOP_SHARE.replace("0.02%", "0.01%"),
+      [("Wonderhop", "#88", 0, -1680 + 0.01 / 10000, "1680/2800 · rarest 0.01%")]),
+    ("wonderhop perfect total is solved",
+      WONDERHOP_PERFECT,
+      [("Wonderhop", "#88", 1, -2800 + 0.02 / 10000, "2800/2800 · rarest 0.02%")]),
+    ("wonderhop zero remains a valid graded rank",
+      WONDERHOP_ZERO,
+      [("Wonderhop", "#88", 0, 0.02 / 10000, "0/2800 · rarest 0.02%")]),
     ("cutle perfect target is the best native score",
      CUTLE_PERFECT,
      [("Cutle", "#401", 1, -50.0, "50:50")]),
@@ -1199,6 +1258,48 @@ def hopwink_tiebreak_checks() -> tuple[int, list[str]]:
     return checks, failures
 
 
+def wonderhop_tiebreak_checks() -> tuple[int, list[str]]:
+    """Total score dominates; lower rarest-answer percentage orders ties."""
+    failures: list[str] = []
+    checks = 0
+
+    def check(name, actual, expected):
+        nonlocal checks
+        checks += 1
+        if actual != expected:
+            failures.append(f"{name}\n  expected: {expected!r}\n  got:      {actual!r}")
+
+    baseline = parse_all_games(WONDERHOP_SHARE)[0]
+    rarer_equal = parse_all_games(WONDERHOP_SHARE.replace("0.02%", "0.01%"))[0]
+    less_rare_equal = parse_all_games(WONDERHOP_SHARE.replace("0.02%", "0.03%"))[0]
+    higher_total_less_rare = parse_all_games(
+        WONDERHOP_SHARE.replace("1680/2800", "1681/2800").replace("0.02%", "99%")
+    )[0]
+    lower_total_rarer = parse_all_games(
+        WONDERHOP_SHARE.replace("1680/2800", "1679/2800").replace("0.02%", "0%")
+    )[0]
+    common_equal = parse_all_games(WONDERHOP_SHARE.replace("0.02%", "100%"))[0]
+    perfect_common = parse_all_games(WONDERHOP_PERFECT.replace("0.02%", "100%"))[0]
+    near_perfect_rare = parse_all_games(
+        WONDERHOP_SHARE.replace("1680/2800", "2799/2800").replace("0.02%", "0%")
+    )[0]
+    check("a lower rarest-answer percentage wins an equal total",
+          rarer_equal["rank_score"] < baseline["rank_score"], True)
+    check("a higher rarest-answer percentage loses an equal total",
+          baseline["rank_score"] < less_rare_equal["rank_score"], True)
+    check("a higher total beats a much lower rarest-answer percentage",
+          higher_total_less_rare["rank_score"] < baseline["rank_score"], True)
+    check("a lower total cannot use rarity to pass a higher total",
+          baseline["rank_score"] < lower_total_rarer["rank_score"], True)
+    check("even a 100 percent rarity cannot erase a one-point total edge",
+          common_equal["rank_score"] < lower_total_rarer["rank_score"], True)
+    check("a perfect total beats a near-perfect rarer result",
+          perfect_common["rank_score"] < near_perfect_rare["rank_score"], True)
+    check("only the perfect total is solved",
+          (perfect_common["solved"], baseline["solved"]), (1, 0))
+    return checks, failures
+
+
 def main() -> int:
     failures = 0
     for name, text, expected in CASES:
@@ -1254,6 +1355,13 @@ def main() -> int:
         print(f"FAIL {failure}")
     if not hopwink_failures:
         print(f"ok   Hopwink found count primary / timer tiebreak ({hopwink_total} checks)")
+    wonderhop_total, wonderhop_failures = wonderhop_tiebreak_checks()
+    total += wonderhop_total
+    failures += len(wonderhop_failures)
+    for failure in wonderhop_failures:
+        print(f"FAIL {failure}")
+    if not wonderhop_failures:
+        print(f"ok   Wonderhop total primary / rarest-answer tiebreak ({wonderhop_total} checks)")
     print(f"\n{total - failures}/{total} cases passed")
     return 1 if failures else 0
 

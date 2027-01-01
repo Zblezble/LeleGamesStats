@@ -42,6 +42,7 @@
 | 🚢 | Tradle | Guess which country exports the goods. | [Play](https://tradle.net/) |
 | ✈️ | Travle | Connect two countries across borders. | [Play](https://travle.earth/) |
 | 🏔️ | Trivmount | 12 trivia questions to the summit. | [Play](https://trivmount.com/) |
+| 🐸 | Wonderhop | Four daily rare-answer categories. | [Play](https://wonderhop.io/) |
 | 🟩 | Wordle | Daily 5-letter word, 6 tries. | [Play](https://www.nytimes.com/games/wordle) |
 | 🪱 | Wormillion | Dig for obscure places in ten daily rounds. | [Play](https://wormillion.app/) |
 | 🗺️ | Worldle | Guess the country from its outline. | [Play](https://worldle.teuteuf.fr) |

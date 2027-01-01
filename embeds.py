@@ -17,7 +17,7 @@ from games import (ACTIVE_GAME_META, daily_rotation_game, game_available_on,
 _RATIO_MEDIAN_GAMES = {
     "AtomixQuest", "Centumth", "History in Order", "Hopwink", "Kabloom",
     "Magnitudle", "Majority", "Songless", "Songspot", "Thursday Thirty",
-    "Trivmount",
+    "Trivmount", "Wonderhop",
 }
 _BALANCE_MEDIAN_GAMES = {"Cutle"}
 _ATTEMPT_MEDIAN_GAMES = {

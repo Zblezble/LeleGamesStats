@@ -115,6 +115,24 @@ class DifficultyTests(unittest.TestCase):
         self.assertIsNone(
             difficulty._rank("Hopwink", 0, -12 + 227 * 0.000001, "12/14 · 3:47"))
         self.assertEqual(
+            difficulty._rank("Wonderhop", 1, -2800 + 0.02 / 10000,
+                             "2800/2800 · rarest 0.02%"),
+            (0, -2800 + 0.02 / 10000))
+        self.assertEqual(
+            difficulty._rank("Wonderhop", 0, -1680 + 0.02 / 10000,
+                             "1680/2800 · rarest 0.02%"),
+            (0, -1680 + 0.02 / 10000))
+        self.assertEqual(
+            difficulty._rank("Wonderhop", 0, 0.02 / 10000,
+                             "0/2800 · rarest 0.02%"),
+            (0, 0.02 / 10000))
+        self.assertIsNone(
+            difficulty._rank("Wonderhop", 0, -1680 + 0.02 / 10000,
+                             "1680/2700 · rarest 0.02%"))
+        self.assertIsNone(
+            difficulty._rank("Wonderhop", 0, -2801 + 0.02 / 10000,
+                             "2801/2800 · rarest 0.02%"))
+        self.assertEqual(
             difficulty._rank("Cutle", 1, -50, "50:50"), (0, -50.0))
         self.assertEqual(
             difficulty._rank("Cutle", 0, -39, "61:39"), (0, -39.0))

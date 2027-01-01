@@ -37,6 +37,7 @@ GAME_META = {
     "Krillion": {"icon": "🦐", "desc": "seven daily rare-answer prompts", "url": "https://krillion.io/"},
     "Kabloom": {"icon": "🌋", "desc": "eight-question daily volcano climb", "url": "https://kabloom.io/"},
     "Hopwink": {"icon": "🖼️", "desc": "find 15 hidden references in a pixel-art scene", "url": "https://hopwink.io/"},
+    "Wonderhop": {"icon": "🐸", "desc": "four daily rare-answer categories", "url": "https://wonderhop.io/"},
     "Cutle": {"icon": "✂️", "desc": "cut the daily shape as close to 50:50 as possible", "url": "https://pfiffel.com/cutle"},
     "Ponor": {"icon": "🤿", "desc": "seven daily rare-answer prompts in Czech", "url": "https://ponor.cz/"},
     "Eraly": {"icon": "⏳", "desc": "daily historical time-travel quiz", "url": "https://eraly.io"},
@@ -303,6 +304,12 @@ SCORE_CHART_GAMES = {
         "renderer": "fixed_score", "max_score": 15, "unit": "found",
         "zero_axis": True, "exact_max": True,
     },
+    # Wonderhop's total is charted on a compact fixed 0–2800 axis. A
+    # fixed_score renderer would emit one row per point and overflow Discord.
+    "Wonderhop": {
+        "renderer": "scaled_score", "max_score": 2800, "unit": "pts",
+        "fixed_axis": True, "axis_label": "Score (higher = better)",
+    },
     # Cutle stores the native ratio (e.g. 61:39); charts use the smaller side,
     # which is the game's own 0–50 score where 50 is a perfect cut.
     "Cutle": {
@@ -406,7 +413,10 @@ def get_game_icon(game_name: str) -> str:
 # closeness (no elimination). All other games stay elimination-style: only
 # solved runs score points. Stats/'win' semantics are per-parser and unchanged.
 # History in Order partials compete, but only a full match is solved (a win/crown).
-GRADED_GAMES = {"Trivmount", "History in Order", "AtomixQuest", "Kabloom", "Hopwink", "Cutle"}
+GRADED_GAMES = {
+    "Trivmount", "History in Order", "AtomixQuest", "Kabloom", "Hopwink",
+    "Wonderhop", "Cutle",
+}
 
 
 def is_ranked_result(game: str, solved: int, rank_score) -> bool:
@@ -435,6 +445,7 @@ _PERFECT_SCORE_RULES = {
     "Farflung": ("ratio", 500),
     "Magnitudle": ("ratio", 500),
     "Maptap": ("points", 1000),
+    "Wonderhop": ("ratio", 2800),
 }
 _RATIO_SCORE = re.compile(r"^\s*(\d[\d,]*)\s*/\s*(\d[\d,]*)")
 _POINTS_SCORE = re.compile(r"^\s*(\d[\d,]*)\s*pts\b", re.IGNORECASE)
@@ -493,7 +504,7 @@ DIFFICULTY_GAMES = {
     "Wordle", "Worldle", "Flagle", "Regionle", "Mathle", "Trivmount", "Tradle", "Chessle", "History in Order",
     "Thursday Thirty", "Songless", "Songspot", "Centumth", "Majority", "Magnitudle",
     "Somebodle", "Physicsle", "PoopGuessr", "AtomixQuest", "Shrimply",
-    "Shellennium", "Kabloom", "Hopwink", "Cutle",
+    "Shellennium", "Kabloom", "Hopwink", "Wonderhop", "Cutle",
 }
 
 # First-guess games where hitting on attempt #1 triggers the optional prison mechanic.

@@ -569,6 +569,55 @@ def parse_all_games(text: str, board_date: str | None = None) -> list[dict]:
             "extra_url": None
         })
 
+    # 13e. WONDERHOP (Wonderhop #88 · 1680/2800
+    # ☁️ 🟨🟨🟨⭐🟨⭐🟧 470 ... Rarest answer: 0.02% 🤯)
+    # The header total is authoritative and capped at 2800. A lower rarest-answer
+    # percentage is a strict same-total tiebreak; malformed or missing rarity is
+    # ignored rather than assigned a value that could beat a genuine result.
+    # Only a perfect 2800/2800 is solved, while every valid lower total remains
+    # a graded partial.
+    wonderhop_header = re.compile(
+        r"^[ \t]*Wonderhop[ \t]+#(\d+)\b[^\r\n]*?"
+        r"(?<![\d/])(\d{1,4})[ \t]*/[ \t]*(\d{4})(?![\d/])[^\r\n]*\r?$",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    wonderhop_rarity = re.compile(
+        r"^[ \t]*Rarest[ \t]+answer[ \t]*:[ \t]*"
+        r"(\d{1,3}(?:\.\d+)?)[ \t]*%",
+        re.IGNORECASE,
+    )
+    wonderhop_headers = list(wonderhop_header.finditer(text))
+    for index, m in enumerate(wonderhop_headers):
+        pid, score, maximum = m.group(1), int(m.group(2)), int(m.group(3))
+        if maximum != 2800 or not 0 <= score <= maximum:
+            continue
+        end = (wonderhop_headers[index + 1].start()
+               if index + 1 < len(wonderhop_headers) else len(text))
+        rarity_text = None
+        for line in text[m.end():end].splitlines()[1:9]:
+            stripped = line.strip()
+            if not stripped or "://" in stripped:
+                break
+            if re.match(r"^Wonderhop\b", stripped, re.IGNORECASE):
+                break
+            rarity_match = wonderhop_rarity.match(line)
+            if rarity_match:
+                rarity_text = rarity_match.group(1)
+                break
+        if rarity_text is None:
+            continue
+        rarity = float(rarity_text)
+        if not math.isfinite(rarity) or not 0 <= rarity <= 100:
+            continue
+        results.append({
+            "game": "Wonderhop",
+            "puzzle_id": f"#{pid}",
+            "solved": 1 if score == maximum else 0,
+            "rank_score": -float(score) + rarity / 10000.0,
+            "display_score": f"{score}/{maximum} · rarest {rarity_text}%",
+            "extra_url": None
+        })
+
     # 14. THURSDAY THIRTY (I just completed Thursday Thirty Week 33!🧠 22/30 (73%))
     # teuteuf weekly quiz; ratio scored, replayable any day (scheduled on Thursdays in /missing).
     # The 🧠 marker may be absent, and whitespace/newlines are allowed between

@@ -291,6 +291,58 @@ def test_hopwink_found_count_and_timer_drive_graded_placement():
         cleanup(old_path, path)
 
 
+def test_wonderhop_total_and_rarest_answer_drive_graded_placement():
+    old_path, path = fresh_db()
+    old_prison = config.PRISON_ENABLED
+    config.PRISON_ENABLED = False
+    try:
+        board_date = "2027-01-01"
+        add_score(board_date, 1, "Alice", "Wonderhop", "#88", 0,
+                  -1680 + 0.02 / 10000, "1680/2800 · rarest 0.02%",
+                  timestamp="2027-01-01 09:00:00")
+        add_score(board_date, 2, "Bob", "Wonderhop", "#88", 0,
+                  -1680 + 0.01 / 10000, "1680/2800 · rarest 0.01%",
+                  timestamp="2027-01-01 10:00:00")
+        add_score(board_date, 3, "Cara", "Wonderhop", "#88", 0,
+                  -1679.0, "1679/2800 · rarest 0%",
+                  timestamp="2027-01-01 11:00:00")
+
+        # Total score is primary; lower rarest-answer percentage only orders
+        # equal totals. Every partial still earns a graded placement.
+        assert embeds.placement_of(board_date, "Wonderhop", "#88", 2) == "1/3"
+        assert embeds.placement_of(board_date, "Wonderhop", "#88", 1) == "2/3"
+        assert embeds.placement_of(board_date, "Wonderhop", "#88", 3) == "3/3"
+        points, names = embeds.compute_daily_points(board_date)
+        assert points == {2: 3, 1: 2, 3: 1}, points
+        assert set(names) == {1, 2, 3}, names
+
+        embed = embeds.build_daily_embed(board_date)
+        field = next(f for f in embed.fields if "Wonderhop" in (f.name or ""))
+        value = field.value or ""
+        assert value.index("1680/2800 · rarest 0.01%") < value.index(
+            "1680/2800 · rarest 0.02%") < value.index("1679/2800 · rarest 0%"), value
+
+        assert embeds._native_median("Wonderhop", [
+            (0, 0, 0, 0, "1680/2800 · rarest 0.01%"),
+            (0, 0, 0, 0, "1680/2800 · rarest 0.02%"),
+            (0, 0, 0, 0, "1679/2800 · rarest 0%"),
+        ]) == "1680/2800"
+        assert games.is_ranked_result("Wonderhop", 0, -1679.0)
+        assert not games.is_ranked_result("Wonderhop", 0, 10000.0)
+        assert db.forfeit_entry(board_date, 4, "DNF", "Wonderhop") == ("#88", False)
+        with sqlite3.connect(config.DB_PATH) as conn:
+            row = conn.execute(
+                "SELECT solved, rank_score, display_score FROM scores"
+                " WHERE board_date = ? AND user_id = 4",
+                (board_date,),
+            ).fetchone()
+        assert row == (0, 10000.0, "DNF"), row
+        assert embeds.placement_of(board_date, "Wonderhop", "#88", 4) is None
+    finally:
+        config.PRISON_ENABLED = old_prison
+        cleanup(old_path, path)
+
+
 def test_cutle_ratio_distance_drives_graded_placement():
     old_path, path = fresh_db()
     old_prison = config.PRISON_ENABLED
@@ -441,6 +493,7 @@ def main() -> int:
         test_shared_eligibility_helper_excludes_legacy_sentinels_and_keeps_zero,
         test_kabloom_correct_count_and_timer_drive_graded_placement,
         test_hopwink_found_count_and_timer_drive_graded_placement,
+        test_wonderhop_total_and_rarest_answer_drive_graded_placement,
         test_cutle_ratio_distance_drives_graded_placement,
         test_init_db_normalizes_legacy_history_ranks_idempotently,
     ]

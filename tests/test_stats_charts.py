@@ -362,9 +362,10 @@ class AttemptModelTests(unittest.TestCase):
             add_score("2026-11-08", 1, "Alice", "Globle", "#2", 1, 5.0, "5 guesses")
             choices = asyncio.run(commands._chart_game_autocomplete(None, ""))
             values = {choice.value for choice in choices}
-            # Discord caps autocomplete at 25 choices; with 39 chartable games
-            # the alphabetically last fourteen appear once a prefix is typed.
+            # Discord caps autocomplete at 25 choices; with 40 chartable games
+            # the alphabetically last fifteen appear once a prefix is typed.
             self.assertEqual(len(values), 25)
+            self.assertNotIn("Wonderhop", values)
             self.assertNotIn("Worldle", values)
             self.assertNotIn("Wordle", values)
             self.assertNotIn("Wormillion", values)
@@ -403,6 +404,9 @@ class AttemptModelTests(unittest.TestCase):
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "wor"))
             self.assertEqual([c.value for c in prefixed],
                              ["Wordle", "Worldle", "Wormillion"])
+            # Wonderhop is "won...", so it is absent from the "wor" results.
+            prefixed = asyncio.run(commands._chart_game_autocomplete(None, "wonder"))
+            self.assertEqual([c.value for c in prefixed], ["Wonderhop"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "she"))
             self.assertEqual([c.value for c in prefixed], ["Shellennium"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "poop"))
@@ -412,7 +416,8 @@ class AttemptModelTests(unittest.TestCase):
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "kab"))
             self.assertEqual([c.value for c in prefixed], ["Kabloom"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "hop"))
-            self.assertEqual([c.value for c in prefixed], ["Hopwink"])
+            self.assertEqual([c.value for c in prefixed],
+                             ["Hopwink", "Wonderhop"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "cut"))
             self.assertEqual([c.value for c in prefixed], ["Cutle"])
             prefixed = asyncio.run(commands._chart_game_autocomplete(None, "atom"))
@@ -660,6 +665,7 @@ class AttemptModelTests(unittest.TestCase):
             "Farflung": "scaled_score",
             "Kabloom": "fixed_score",
             "Hopwink": "fixed_score",
+            "Wonderhop": "scaled_score",
             "Cutle": "fixed_score",
             "Krillion": "scaled_score",
             "Ponor": "scaled_score",
@@ -718,6 +724,12 @@ class AttemptModelTests(unittest.TestCase):
         self.assertEqual(stats_charts.score_chart_meta("Hopwink")["unit"], "found")
         self.assertTrue(
             stats_charts.score_chart_meta("Hopwink").get("zero_axis"))
+        self.assertEqual(
+            stats_charts.score_chart_meta("Wonderhop")["max_score"], 2800)
+        self.assertEqual(
+            stats_charts.score_chart_meta("Wonderhop")["unit"], "pts")
+        self.assertTrue(
+            stats_charts.score_chart_meta("Wonderhop").get("fixed_axis"))
         self.assertEqual(
             stats_charts.score_chart_meta("Cutle")["max_score"], 50)
         self.assertEqual(stats_charts.score_chart_meta("Cutle")["unit"], "balance")
@@ -1074,6 +1086,50 @@ class AttemptModelTests(unittest.TestCase):
                 stats_charts.summarize_scaled_scores(results, unit="km"),
                 "Played: 3/3 days\nAvg: 283.3 km\nBest: 500 km",
             )
+        finally:
+            cleanup(old_path, old_today, path)
+
+    def test_wonderhop_uses_total_score_and_ignores_rarity_suffix(self):
+        old_path, old_today, path = fresh_db("2026-11-18")
+        try:
+            add_score("2026-11-14", 1, "Alice", "Wonderhop", "#88", 0,
+                      -1680 + 0.02 / 10000, "1680/2800 · rarest 0.02%")
+            add_score("2026-11-15", 1, "Alice", "Wonderhop", "#89", 1,
+                      -2800 + 0.01 / 10000, "2800/2800 · rarest 0.01%")
+            add_score("2026-11-16", 1, "Alice", "Wonderhop", "#90", 0,
+                      100 / 10000, "0/2800 · rarest 100%")
+            # Malformed denominators and over-cap totals are not chartable.
+            add_score("2026-11-17", 1, "Alice", "Wonderhop", "#91", 0,
+                      -1680 + 0.02 / 10000, "1680/2700 · rarest 0.02%")
+            add_score("2026-11-18", 1, "Alice", "Wonderhop", "#92", 0,
+                      -2801 + 0.02 / 10000, "2801/2800 · rarest 0.02%")
+            results = stats_charts.load_scores(1, "Wonderhop", day(14), day(18))
+            self.assertEqual(results, [
+                scored(day(14), 1680, 2800),
+                scored(day(15), 2800, 2800),
+                scored(day(16), 0, 2800),
+                score_missing(day(17)),
+                score_missing(day(18)),
+            ])
+            resolved, variants = stats_charts.resolve_chart_game(
+                1, "Wonderhop", day(14), day(18))
+            self.assertEqual((resolved, variants), ("Wonderhop", []))
+
+            chart = stats_charts.render_scaled_score_chart(
+                results, 2800, day(14), day(18), title="Wonderhop",
+                unit="pts", fixed_axis=True,
+                axis_label="Score (higher = better)",
+            )
+            lines = chart.splitlines()
+            self.assertEqual(lines[0], "WONDERHOP · 2026-11-14 to 2026-11-18")
+            self.assertEqual(lines[1], "Score (higher = better)")
+            # Ten fixed buckets keep the 0–2800 axis compact.
+            self.assertEqual(len(lines), 15)
+            self.assertEqual(lines[3], "2800 │   ▉")
+            self.assertNotIn("rarest", chart)
+            self.assertNotIn("0.02%", chart)
+            self.assertNotIn("0.01%", chart)
+            self.assertNotIn("100%", chart)
         finally:
             cleanup(old_path, old_today, path)
 
