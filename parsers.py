@@ -614,7 +614,7 @@ def parse_all_games(text: str, board_date: str | None = None) -> list[dict]:
             "puzzle_id": f"#{pid}",
             "solved": 1 if score == maximum else 0,
             "rank_score": -float(score) + rarity / 10000.0,
-            "display_score": f"{score}/{maximum} · rarest {rarity_text}%",
+            "display_score": f"{score}/{maximum} ({rarity_text}%)",
             "extra_url": None
         })
 
@@ -832,8 +832,8 @@ def parse_all_games(text: str, board_date: str | None = None) -> list[dict]:
         })
 
     # 23b. PONOR (Ponor #62 🤿\n275 b). Czech variant of Krillion: the final
-    # score in ``b`` is authoritative, higher rarity points win, and a completed
-    # zero is valid. The sea-emoji row is presentation-only.
+    # native ``b`` value is authoritative, higher rarity points win, and a
+    # completed zero is valid. The sea-emoji row is presentation-only.
     for m in re.finditer(
         r"Ponor\s+#(\d+)\s*🤿\s*(\d{1,3})\s*b\b",
         text, re.IGNORECASE
@@ -844,14 +844,14 @@ def parse_all_games(text: str, board_date: str | None = None) -> list[dict]:
             "puzzle_id": f"#{pid}",
             "solved": 1,
             "rank_score": float(-pts),
-            "display_score": f"{pts} b",
+            "display_score": f"{pts} pts",
             "extra_url": None
         })
 
     # 23c. PONOR CHALLENGE (Vyzývám tě! Ponor #63 🦐
     # Čekám v hloubce 2 900 m. Dostaneš se hlouběji?). Challenge shares publish
     # depth instead of points; Ponor uses 10 m per native point. Normalize back
-    # to ``b`` so rankings and history charts share the ordinary score scale.
+    # to that scale so rankings and history charts share the ordinary score.
     for m in re.finditer(
         r"Ponor\s+#(\d+)\b[^\n]*\r?\n\s*Čekám\s+v\s+hloubce\s+"
         r"(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)\s*m\b",
@@ -866,7 +866,7 @@ def parse_all_games(text: str, board_date: str | None = None) -> list[dict]:
             "puzzle_id": f"#{pid}",
             "solved": 1,
             "rank_score": float(-pts),
-            "display_score": f"{pts} b",
+            "display_score": f"{pts} pts",
             "extra_url": None
         })
 

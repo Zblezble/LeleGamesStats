@@ -316,9 +316,10 @@ SCORE_CHART_GAMES = {
         "renderer": "fixed_score", "max_score": 50, "unit": "balance",
         "zero_axis": True, "score_mode": "balanced_ratio",
     },
-    # Ponor is the Czech Krillion variant; its native score unit is ``b``.
+    # Ponor shares publish native ``b`` values; score displays normalize the
+    # unit to ``pts``, matching Krillion.
     "Ponor": {
-        "renderer": "scaled_score", "max_score": 700, "unit": "b",
+        "renderer": "scaled_score", "max_score": 700, "unit": "pts",
         "fixed_axis": True, "axis_label": "Depth (higher = better)",
     },
     # Eraly's travel score is out of 700; higher means closer historical answers.

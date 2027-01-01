@@ -102,8 +102,8 @@ class PerfectScoreTests(unittest.TestCase):
         # The native total, not the rarity tiebreak embedded in rank_score,
         # controls the GIF decision.
         self.assertTrue(games.is_max_score({**perfect, "rank_score": -2800.0042}))
-        for display in ("2799/2800 · rarest 0%", "2801/2800 · rarest 0%",
-                        "2800/2700 · rarest 0%"):
+        for display in ("2799/2800 (0%)", "2801/2800 (0%)",
+                        "2800/2700 (0%)"):
             with self.subTest(display=display):
                 self.assertFalse(games.is_max_score({
                     **perfect, "display_score": display,

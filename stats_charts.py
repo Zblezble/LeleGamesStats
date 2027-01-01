@@ -35,7 +35,8 @@ _NUMBER_TEXT = r"\d[\d,]*"
 _SCORE_RATIO = re.compile(rf"^({_NUMBER_TEXT})\s*/\s*({_NUMBER_TEXT})")
 _BALANCED_RATIO = re.compile(r"^(\d{1,3})\s*:\s*(\d{1,3})(?!\d)")
 _SCORE_POINTS = re.compile(rf"^({_NUMBER_TEXT})\s*pts(?:\s*\([^)]*\))?$", re.IGNORECASE)
-_PONOR_SCORE = re.compile(rf"^({_NUMBER_TEXT})\s*b$", re.IGNORECASE)
+# Current shares display ``pts``; legacy rows stored the native ``b`` unit.
+_PONOR_SCORE = re.compile(rf"^({_NUMBER_TEXT})\s*(?:b|pts)$", re.IGNORECASE)
 _REDACTLE_SCORE = re.compile(r"^(\d+)g(?:,\s*(\d+)h)?(?:\s*\(|$)", re.IGNORECASE)
 # City2City: "24h 45m (fastest 20h 05m)" — the fastest bracket is optional.
 _C2C_SCORE = re.compile(r"^(?:(\d+)\s*h\s+)?(\d{1,2})\s*m\b", re.IGNORECASE)

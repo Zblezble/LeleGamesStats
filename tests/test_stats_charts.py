@@ -739,7 +739,7 @@ class AttemptModelTests(unittest.TestCase):
             stats_charts.score_chart_meta("Cutle").get("zero_axis"))
         self.assertEqual(
             stats_charts.score_chart_meta("Ponor")["max_score"], 700)
-        self.assertEqual(stats_charts.score_chart_meta("Ponor")["unit"], "b")
+        self.assertEqual(stats_charts.score_chart_meta("Ponor")["unit"], "pts")
         self.assertTrue(
             stats_charts.score_chart_meta("Ponor").get("fixed_axis"))
         self.assertEqual(
@@ -1093,16 +1093,17 @@ class AttemptModelTests(unittest.TestCase):
         old_path, old_today, path = fresh_db("2026-11-18")
         try:
             add_score("2026-11-14", 1, "Alice", "Wonderhop", "#88", 0,
-                      -1680 + 0.02 / 10000, "1680/2800 · rarest 0.02%")
+                      -1680 + 0.02 / 10000, "1680/2800 (0.02%)")
             add_score("2026-11-15", 1, "Alice", "Wonderhop", "#89", 1,
                       -2800 + 0.01 / 10000, "2800/2800 · rarest 0.01%")
+            # The previous wording remains chartable for historical rows.
             add_score("2026-11-16", 1, "Alice", "Wonderhop", "#90", 0,
-                      100 / 10000, "0/2800 · rarest 100%")
+                      100 / 10000, "0/2800 (100%)")
             # Malformed denominators and over-cap totals are not chartable.
             add_score("2026-11-17", 1, "Alice", "Wonderhop", "#91", 0,
-                      -1680 + 0.02 / 10000, "1680/2700 · rarest 0.02%")
+                      -1680 + 0.02 / 10000, "1680/2700 (0.02%)")
             add_score("2026-11-18", 1, "Alice", "Wonderhop", "#92", 0,
-                      -2801 + 0.02 / 10000, "2801/2800 · rarest 0.02%")
+                      -2801 + 0.02 / 10000, "2801/2800 (0.02%)")
             results = stats_charts.load_scores(1, "Wonderhop", day(14), day(18))
             self.assertEqual(results, [
                 scored(day(14), 1680, 2800),
@@ -1170,15 +1171,15 @@ class AttemptModelTests(unittest.TestCase):
         finally:
             cleanup(old_path, old_today, path)
 
-    def test_ponor_uses_native_b_scores_on_fixed_axis(self):
+    def test_ponor_supports_current_and_legacy_score_units(self):
         old_path, old_today, path = fresh_db("2026-11-18")
         try:
             add_score("2026-11-15", 1, "Alice", "Ponor", "#62", 1,
-                      -275.0, "275 b")
+                      -275.0, "275 pts")
             add_score("2026-11-16", 1, "Alice", "Ponor", "#63", 1,
-                      -450.0, "450 b")
+                      -450.0, "450 b")  # legacy rows remain chartable
             add_score("2026-11-17", 1, "Alice", "Ponor", "#64", 1,
-                      0.0, "0 b")
+                      0.0, "0 pts")
             results = stats_charts.load_scores(1, "Ponor", day(15), day(17))
             self.assertEqual(results, [
                 scored(day(15), 275, None),
@@ -1191,7 +1192,7 @@ class AttemptModelTests(unittest.TestCase):
 
             chart = stats_charts.render_scaled_score_chart(
                 results, 700, day(15), day(17), title="Ponor",
-                unit="b", fixed_axis=True,
+                unit="pts", fixed_axis=True,
                 axis_label="Depth (higher = better)",
             )
             lines = chart.splitlines()
@@ -1199,8 +1200,8 @@ class AttemptModelTests(unittest.TestCase):
             self.assertEqual(lines[3], "700 │")
             self.assertNotIn("🐟", chart)  # emoji row never appears in the chart
             self.assertEqual(
-                stats_charts.summarize_scaled_scores(results, unit="b"),
-                "Played: 3/3 days\nAvg: 241.7 b\nBest: 450 b",
+                stats_charts.summarize_scaled_scores(results, unit="pts"),
+                "Played: 3/3 days\nAvg: 241.7 pts\nBest: 450 pts",
             )
         finally:
             cleanup(old_path, old_today, path)
